@@ -85,6 +85,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.danger{color:var(--crit);border-color:var(--crit)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--hair);font-size:12px;background:var(--surface);color:var(--ink2);white-space:nowrap}
+.chip.done{color:var(--good);border-color:var(--good);font-weight:700}
+.pjd{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:1px 8px 1px 6px;border:1px solid var(--hair);border-radius:999px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;vertical-align:middle;background:var(--surface)}
+.pjd input{margin:0;width:13px;height:13px;accent-color:var(--good);cursor:pointer}
+.pjd.on{color:var(--good);border-color:var(--good);font-weight:700}
 .chip.b{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
 .chip.w{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
 .chip.c{background:var(--crit-soft);border-color:transparent;color:var(--crit);font-weight:600}
@@ -1497,7 +1501,7 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.1', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.2', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
@@ -4692,7 +4696,7 @@ function renderProj(){
   if (!PJ.sel || rl.indexOf(PJ.sel) < 0) PJ.sel = rl[0] || '';
   $('#pj-top').innerHTML = '';
   let h = '<section class="card hero" aria-label="과제 요약"><div class="ring" style="--p:' + wd(rt) + ';--rcv:var(--accent)" role="img" aria-label="전체 집행률 ' + pcs(rt) + '"><div class="ring-in"><span class="ring-v">' + pcs(rt) + '</span><span class="ring-l">전체 집행률</span></div></div>' +
-    '<div class="hero-stats"><div><div class="l">과제</div><div class="v">' + T.n + '<small> 개 · ' + rl.length + '개 실</small></div><div class="s">' + YR + '년' + (PJ.kind || PJ.q ? ' · 고른 조건만' : '') + '</div></div>' +
+    '<div class="hero-stats"><div><div class="l">과제</div><div class="v">' + T.n + '<small> 개 · ' + rl.length + '개 실</small></div><div class="s">' + YR + '년' + (R.vis.some(r => pjDone(r.x)) ? ' · 완료 ' + R.vis.filter(r => pjDone(r.x)).length + '개' : '') + (PJ.kind || PJ.q ? ' · 고른 조건만' : '') + '</div></div>' +
     '<div><div class="l">과제 예산</div><div class="v">' + fmt(T.bud) + '<small> 원</small></div><div class="s">세 통장 합산</div></div>' +
     '<div><div class="l">집행</div><div class="v">' + fmt(T.sp) + '<small> 원</small></div><div class="s">지출 완료 기준</div></div>' +
     '<div><div class="l">잔액</div><div class="v' + (rest < 0 ? ' neg' : '') + '">' + fmt(rest) + '<small> 원</small></div>' + (VIEW ? '' : '<div class="s">진행중(품의·결재중) ' + fmt(T.pend) + '원</div>') + '</div></div></section>';
@@ -4714,14 +4718,14 @@ function renderProj(){
     h += '<section class="card box" style="--fc:' + RC[ci % RC.length] + ';margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px"><h2 class="sec-h" style="font-size:19px;display:flex;align-items:center;gap:8px;margin:0"><span class="dot" style="width:12px;height:12px"></span>' + esc(rm) + ' 세부내역</h2><button class="btn sm" data-pjall="' + (allOpen ? '0' : '1') + '">' + (allOpen ? '모두 접기' : '모두 펼치기') + '</button></div>';
     ks.forEach(kd => {
       const kl = l.filter(r => r.x.kind === kd), kt = sumR(kl), key = rm + '|' + kd, op = PJ.kopen.has(key), kr = kt.bud ? kt.sp / kt.bud : 0, kh = isHot(kt.sp, kt.bud);
-      h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-pjk="' + esc(key) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px">' + SVG_CHEV_C + '<b>' + esc(kd) + '</b><span class="muted" style="font-size:13.5px">' + kt.n + '개 과제</span></span>' +
+      h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-pjk="' + esc(key) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px">' + SVG_CHEV_C + '<b>' + esc(kd) + '</b><span class="muted" style="font-size:13.5px">' + kt.n + '개 과제' + (kl.some(r => pjDone(r.x)) ? ' · 완료 ' + kl.filter(r => pjDone(r.x)).length : '') + '</span></span>' +
         '<span class="ks"><span>예산 <b>' + fmt(kt.bud) + '</b></span><span>집행 <b>' + fmt(kt.sp) + '</b></span><span>잔액 <b>' + fmt(kt.bud - kt.sp) + '</b></span>' + (!VIEW && kt.pend ? '<span>진행중 <b>' + fmt(kt.pend) + '</b></span>' : '') +
         '<span class="kbar"><span class="fbar' + (kh ? ' hot' : '') + '" style="height:8px;flex:1"><b style="width:' + wd(kr) + '"></b></span><b class="' + (kh ? 'hotx' : '') + '">' + pcs(kr) + '</b></span></span></button>';
       if (op) {
         h += '<div class="tw" style="margin:0 0 12px 22px"><table><thead><tr><th>과제</th><th class="r">예산액</th><th class="r">집행액</th><th class="r">집행잔액</th><th class="r">집행률</th><th class="r pv">진행중</th></tr></thead><tbody>';
         kl.forEach(r => {
           const id = rm + '|' + r.x.key, open = PJ.open.has(id);
-          h += '<tr class="pj-row" data-pj="' + esc(id) + '" style="cursor:pointer"><td>' + (open ? '▾ ' : '▸ ') + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + (r.x.note ? ' <span class="chip">' + esc(r.x.note) + '</span>' : '') + (pmOf(r.x.key) ? ' <span class="muted" style="font-size:12.5px;white-space:nowrap">· ' + esc(pmOf(r.x.key)) + '</span>' : '') + (!r.o.items.length && r.bud > 0 ? '<span class="sub2">연결된 항목 없음</span>' : '') + '</td><td class="num">' + fmt(r.bud) + '</td><td class="num">' + fmt(r.sp) + '</td><td class="num' + (r.bud - r.sp < 0 ? ' neg' : '') + '">' + fmt(r.bud - r.sp) + '</td>' + rateCell(r.sp, r.bud) + '<td class="num pv">' + (r.pend ? fmt(r.pend) : '–') + '</td></tr>';
+          h += '<tr class="pj-row" data-pj="' + esc(id) + '" style="cursor:pointer"><td>' + (open ? '▾ ' : '▸ ') + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + pjNoteChip(r.x) + (pmOf(r.x.key) ? ' <span class="muted" style="font-size:12.5px;white-space:nowrap">· ' + esc(pmOf(r.x.key)) + '</span>' : '') + pjDoneHtml(r.x) + (!r.o.items.length && r.bud > 0 ? '<span class="sub2">연결된 항목 없음</span>' : '') + '</td><td class="num">' + fmt(r.bud) + '</td><td class="num">' + fmt(r.sp) + '</td><td class="num' + (r.bud - r.sp < 0 ? ' neg' : '') + '">' + fmt(r.bud - r.sp) + '</td>' + rateCell(r.sp, r.bud) + '<td class="num pv">' + (r.pend ? fmt(r.pend) : '–') + '</td></tr>';
           if (open && r.o.items.length) h += '<tr class="pj-det"><td colspan="' + (VIEW ? 5 : 6) + '"><table style="width:100%"><thead><tr><th>항목</th><th>기금</th><th class="r">예산</th><th class="r">집행</th><th class="r">잔액</th><th class="r pv">진행중</th></tr></thead><tbody>' + r.o.items.map(i => '<tr data-lf="' + esc(i.label) + '" data-lfp="' + i.p + '"><td>' + esc(i.label) + ' <button class="lf-b" type="button" aria-label="' + esc(i.label) + ' 지출 내역 보기">내역</button></td><td>' + esc(FSHORT[i.p]) + '</td><td class="num">' + fmt(i.bud) + '</td><td class="num">' + fmt(i.sp) + '</td><td class="num' + (i.bud - i.sp < 0 ? ' neg' : '') + '">' + fmt(i.bud - i.sp) + '</td><td class="num pv">' + (i.pend ? fmt(i.pend) : '–') + '</td></tr>').join('') + '</tbody></table></td></tr>';
         });
         h += '</tbody></table></div>';
@@ -4741,6 +4745,25 @@ const RP = { mode: 'view', q: '', sel: '', open: new Set(), popen: new Set() };
 const PJRC = ['var(--f-chul)', 'var(--f-iwol)', 'var(--f-su)', '#0891b2', '#db2777', '#65a30d', '#ca8a04'];
 const pmMap = () => (ROOT && ROOT.pm && typeof ROOT.pm === 'object') ? ROOT.pm : {};
 const pmOf = key => { const v = pmMap()[key]; return v ? String(v) : ''; };
+const pdMap = () => (ROOT && ROOT.pdone && typeof ROOT.pdone === 'object') ? ROOT.pdone : {};
+const pjNoteDone = x => /^\s*완료\s*$/.test(x.note || '');
+const pjDone = x => { const m = pdMap(); return Object.prototype.hasOwnProperty.call(m, x.key) ? !!m[x.key] : pjNoteDone(x); };
+const pjNoteChip = x => x.note && !pjNoteDone(x) ? ' <span class="chip">' + esc(x.note) + '</span>' : '';
+function pjDoneHtml(x){
+  const on = pjDone(x);
+  if (VIEW) return on ? ' <span class="chip done">✓ 완료</span>' : '';
+  return ' <label class="pjd' + (on ? ' on' : '') + '" title="연구가 끝난 과제면 체크하세요. 팀원 화면에 「완료」로 보입니다"><input type="checkbox" data-pjd="' + esc(x.key) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(pjNm(x.name)) + ' 완료">완료</label>';
+}
+async function pdSet(key, on){
+  const x = ((ROOT.proj && ROOT.proj.items) || []).find(z => z.key === key); if (!x) return;
+  if (S.mode !== 'file') { toast('장부 파일을 연결한 뒤에 저장할 수 있습니다'); dirty.proj = 1; dirty.rp = 1; paintTab(); return; }
+  const old = pdMap(), m = Object.assign({}, old);
+  m[key] = on ? todayS() : false;   // 풀 때도 false로 남김 → 마감 엑셀(갱신본)에 전에 적어 둔 「완료」도 지움
+  ROOT.pdone = m; dirty.proj = 1; dirty.rp = 1;
+  const ok = await Store._file(d => { if (d.base) d.base.pdone = m; });
+  if (!ok) { ROOT.pdone = old; toast('저장하지 못했습니다. 장부 파일 연결을 확인해 주세요'); dirty.proj = 1; dirty.rp = 1; paintTab(); return; }
+  toast(pjNm(x.name) + (on ? ' — 완료로 표시했습니다' : ' — 완료 표시를 풀었습니다'));
+}
 const pmNames = () => Array.from(new Set(Object.values(pmMap()).map(String).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ko'));
 function rpData(){
   const R = projRows(), by = new Map(), none = [], rooms = Array.from(new Set(R.rows.map(r => r.x.room)));
@@ -4806,14 +4829,14 @@ function renderRp(){
   h += '<section class="card box" style="--fc:' + PJRC[G.ci % PJRC.length] + ';margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px"><h2 class="sec-h" style="font-size:19px;display:flex;align-items:center;gap:8px;margin:0"><span class="dot" style="width:12px;height:12px"></span>' + esc(G.rm) + ' 연구책임자</h2>' + (G.ppl.length > 1 ? '<button class="btn sm" data-rpall="' + (allOpen ? '0' : '1') + '">' + (allOpen ? '모두 접기' : '모두 펼치기') + '</button>' : '') + '</div>';
   G.ppl.forEach(e => {
     const ok = G.rm + '|' + e.nm, op = RP.open.has(ok), t = e.t, r = t.bud ? t.sp / t.bud : 0, hot = isHot(t.sp, t.bud), nh = e.l.filter(x => isHot(x.sp, x.bud)).length;
-    h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-rpn="' + esc(ok) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + SVG_CHEV_C + '<b>' + esc(e.nm) + '</b><span class="muted" style="font-size:13.5px">' + t.n + '개 과제' + (e.other ? ' · 다른 실 과제 ' + e.other + '개 더' : '') + '</span>' + (nh ? '<span class="hotchip" style="font-size:12px;padding:2px 8px">거의 다 쓴 과제 ' + nh + '개</span>' : '') + '</span>' +
+    h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-rpn="' + esc(ok) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + SVG_CHEV_C + '<b>' + esc(e.nm) + '</b><span class="muted" style="font-size:13.5px">' + t.n + '개 과제' + (e.l.some(r => pjDone(r.x)) ? ' · 완료 ' + e.l.filter(r => pjDone(r.x)).length : '') + (e.other ? ' · 다른 실 과제 ' + e.other + '개 더' : '') + '</span>' + (nh ? '<span class="hotchip" style="font-size:12px;padding:2px 8px">거의 다 쓴 과제 ' + nh + '개</span>' : '') + '</span>' +
       '<span class="ks"><span>예산 <b>' + fmt(t.bud) + '</b></span><span>집행 <b>' + fmt(t.sp) + '</b></span><span>잔액 <b class="' + (t.bud - t.sp < 0 ? 'neg' : '') + '">' + fmt(t.bud - t.sp) + '</b></span>' + (!VIEW && t.pend ? '<span>진행중 <b>' + fmt(t.pend) + '</b></span>' : '') +
       '<span class="kbar"><span class="fbar' + (hot ? ' hot' : '') + '" style="height:8px;flex:1"><b style="width:' + wd(r) + '"></b></span><b class="' + (hot ? 'hotx' : '') + '">' + pcs(r) + '</b></span></span></button>';
     if (op) {
       h += '<div class="tw" style="margin:0 0 12px 22px"><table><thead><tr><th>과제</th><th class="rp-rk">구분</th><th class="r">예산액</th><th class="r">집행액</th><th class="r">집행잔액</th><th class="r">집행률</th><th class="r pv">진행중</th></tr></thead><tbody>';
       e.l.forEach(r => {
         const id = ok + '|' + r.x.key, po = RP.popen.has(id);
-        h += '<tr class="pj-row" data-rpp="' + esc(id) + '" style="cursor:pointer"><td>' + (po ? '▾ ' : '▸ ') + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + (!r.o.items.length && r.bud > 0 ? '<span class="sub2">연결된 항목 없음</span>' : '') + '</td><td class="muted rp-rk" style="white-space:nowrap">' + esc(r.x.kind) + '</td><td class="num">' + fmt(r.bud) + '</td><td class="num">' + fmt(r.sp) + '</td><td class="num' + (r.bud - r.sp < 0 ? ' neg' : '') + '">' + fmt(r.bud - r.sp) + '</td>' + rateCell(r.sp, r.bud) + '<td class="num pv">' + (r.pend ? fmt(r.pend) : '–') + '</td></tr>';
+        h += '<tr class="pj-row" data-rpp="' + esc(id) + '" style="cursor:pointer"><td>' + (po ? '▾ ' : '▸ ') + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + pjNoteChip(r.x) + pjDoneHtml(r.x) + (!r.o.items.length && r.bud > 0 ? '<span class="sub2">연결된 항목 없음</span>' : '') + '</td><td class="muted rp-rk" style="white-space:nowrap">' + esc(r.x.kind) + '</td><td class="num">' + fmt(r.bud) + '</td><td class="num">' + fmt(r.sp) + '</td><td class="num' + (r.bud - r.sp < 0 ? ' neg' : '') + '">' + fmt(r.bud - r.sp) + '</td>' + rateCell(r.sp, r.bud) + '<td class="num pv">' + (r.pend ? fmt(r.pend) : '–') + '</td></tr>';
         if (po && r.o.items.length) h += '<tr class="pj-det"><td colspan="' + (VIEW ? 6 : 7) + '"><table style="width:100%"><thead><tr><th>항목</th><th>기금</th><th class="r">예산</th><th class="r">집행</th><th class="r">잔액</th><th class="r pv">진행중</th></tr></thead><tbody>' + r.o.items.map(i => '<tr data-lf="' + esc(i.label) + '" data-lfp="' + i.p + '"><td>' + esc(i.label) + ' <button class="lf-b" type="button" aria-label="' + esc(i.label) + ' 지출 내역 보기">내역</button></td><td>' + esc(FSHORT[i.p]) + '</td><td class="num">' + fmt(i.bud) + '</td><td class="num">' + fmt(i.sp) + '</td><td class="num' + (i.bud - i.sp < 0 ? ' neg' : '') + '">' + fmt(i.bud - i.sp) + '</td><td class="num pv">' + (i.pend ? fmt(i.pend) : '–') + '</td></tr>').join('') + '</tbody></table></td></tr>';
       });
       h += '</tbody></table></div>';
@@ -4833,10 +4856,10 @@ function pmSum(){
 function renderPmEdit(){
   const R = projRows(), q = RP.q.replace(/\s/g, '');
   const rows = R.rows.filter(r => !q || r.x.key.indexOf(q) >= 0 || pmOf(r.x.key).replace(/\s/g, '').indexOf(q) >= 0 || (r.x.room + r.x.kind).replace(/\s/g, '').indexOf(q) >= 0);
-  let h = '<div class="card box"><p class="sec-p">과제마다 <b>연구책임자 이름</b>을 적으세요. 같은 사람은 이름을 똑같이 적어야 한 사람으로 모입니다(전에 적은 이름은 칸을 누르면 목록에서 고를 수 있습니다). 적고 Enter를 치거나 다른 칸을 누르면 바로 저장되고, 팀원 화면의 「연구자별 현황」에도 반영됩니다. 이름을 지우면 연결이 풀립니다.</p><div class="sec-p" id="pm-sum" style="margin-top:8px"></div></div>';
-  h += '<div class="tw" style="margin-top:12px"><table><thead><tr><th>실</th><th>과제 구분</th><th>과제</th><th class="r">과제 예산</th><th style="min-width:170px">연구책임자</th></tr></thead><tbody>';
-  if (!rows.length) h += '<tr><td colspan="5" class="muted">찾는 과제가 없습니다.</td></tr>';
-  rows.forEach(r => { h += '<tr><td>' + esc(r.x.room) + '</td><td>' + esc(r.x.kind) + '</td><td>' + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + '</td><td class="num">' + fmt(r.bud) + '</td><td><input class="cell-in pm-in" data-pmk="' + esc(r.x.key) + '" list="rp-names" value="' + esc(pmOf(r.x.key)) + '" placeholder="이름 적기" autocomplete="off" aria-label="' + esc(pjNm(r.x.name)) + ' 연구책임자"></td></tr>'; });
+  let h = '<div class="card box"><p class="sec-p">과제마다 <b>연구책임자 이름</b>을 적고, 연구가 끝난 과제는 <b>완료</b>에 체크하세요. 같은 사람은 이름을 똑같이 적어야 한 사람으로 모입니다(전에 적은 이름은 칸을 누르면 목록에서 고를 수 있습니다). 적고 Enter를 치거나 다른 칸을 누르면 바로 저장되고, 팀원 화면의 「연구자별 현황」에도 반영됩니다. 이름을 지우면 연결이 풀립니다.</p><div class="sec-p" id="pm-sum" style="margin-top:8px"></div></div>';
+  h += '<div class="tw" style="margin-top:12px"><table><thead><tr><th>실</th><th>과제 구분</th><th>과제</th><th class="r">과제 예산</th><th style="min-width:170px">연구책임자</th><th style="text-align:center;width:70px">완료</th></tr></thead><tbody>';
+  if (!rows.length) h += '<tr><td colspan="6" class="muted">찾는 과제가 없습니다.</td></tr>';
+  rows.forEach(r => { h += '<tr><td>' + esc(r.x.room) + '</td><td>' + esc(r.x.kind) + '</td><td>' + esc(pjNm(r.x.name)) + (/^\s*\([^)]*이월/.test(r.x.name) ? ' <span class="chip">이월</span>' : '') + '</td><td class="num">' + fmt(r.bud) + '</td><td><input class="cell-in pm-in" data-pmk="' + esc(r.x.key) + '" list="rp-names" value="' + esc(pmOf(r.x.key)) + '" placeholder="이름 적기" autocomplete="off" aria-label="' + esc(pjNm(r.x.name)) + ' 연구책임자"></td><td style="text-align:center"><input type="checkbox" data-pjd="' + esc(r.x.key) + '"' + (pjDone(r.x) ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:var(--good);cursor:pointer" aria-label="' + esc(pjNm(r.x.name)) + ' 완료"></td></tr>'; });
   h += '</tbody></table></div>';
   return h;
 }
@@ -4858,10 +4881,10 @@ function exportRp(){
   RR.forEach(g => { g.ppl.forEach(e => sm.push(row(g.rm, e.nm, e.t))); sm.push([TB(g.rm + ' 소계'), '', TN(g.t.n), TN(g.t.bud), TN(g.t.sp), TN(g.t.bud - g.t.sp), PC(g.t.bud ? g.t.sp / g.t.bud : 0), TN(g.t.pend)]); });
   { const t = sumR(D.ppl.reduce((x, p) => x.concat(p.l), [])); sm.push([TB('합계'), '', TN(t.n), TN(t.bud), TN(t.sp), TN(t.bud - t.sp), PC(t.bud ? t.sp / t.bud : 0), TN(t.pend)]); }
   if (D.none.length) sm.push(row('(책임자 미지정)', '', sumR(D.none)));
-  const pr = [['실', '연구책임자', '과제 구분', '과제', '예산액', '집행액', '집행잔액', '집행률', '진행중'].map(H)];
-  RR.forEach(g => g.ppl.forEach(e => e.l.forEach(r => pr.push([g.rm, e.nm, r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend)]))));
-  D.none.forEach(r => pr.push([r.x.room, '(미지정)', r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend)]));
-  saveXlsx('연구자별_집행현황_' + YR + '.xlsx', [{ name: '연구자별 요약', widths: [22, 16, 8, 16, 16, 16, 10, 14], freeze: 1, rows: sm }, { name: '과제별', widths: [20, 14, 12, 40, 16, 16, 16, 10, 14], freeze: 1, rows: pr }]);
+  const pr = [['실', '연구책임자', '과제 구분', '과제', '예산액', '집행액', '집행잔액', '집행률', '진행중', '완료'].map(H)];
+  RR.forEach(g => g.ppl.forEach(e => e.l.forEach(r => pr.push([g.rm, e.nm, r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend), pjDone(r.x) ? '완료' : '']))));
+  D.none.forEach(r => pr.push([r.x.room, '(미지정)', r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend), pjDone(r.x) ? '완료' : '']));
+  saveXlsx('연구자별_집행현황_' + YR + '.xlsx', [{ name: '연구자별 요약', widths: [22, 16, 8, 16, 16, 16, 10, 14], freeze: 1, rows: sm }, { name: '과제별', widths: [20, 14, 12, 40, 16, 16, 16, 10, 14, 8], freeze: 1, rows: pr }]);
 }
 function wireRp(){
   $('#rp-m-view').addEventListener('click', () => { RP.mode = 'view'; renderRp(); });
@@ -4872,13 +4895,14 @@ function wireRp(){
     renderRp();
   });
   $('#rp-xl').addEventListener('click', exportRp);
-  $('#rp-body').addEventListener('change', e => { const i = e.target.closest('.pm-in'); if (i) pmSet(i.dataset.pmk, i.value); });
+  $('#rp-body').addEventListener('change', e => { const d = e.target.closest('input[data-pjd]'); if (d) { pdSet(d.dataset.pjd, d.checked); return; } const i = e.target.closest('.pm-in'); if (i) pmSet(i.dataset.pmk, i.value); });
   $('#rp-body').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing || !e.target.classList.contains('pm-in')) return;
     e.preventDefault(); const all = Array.from(document.querySelectorAll('#rp-body .pm-in')), nx = all[all.indexOf(e.target) + 1];
     if (nx) nx.focus(); else e.target.blur();
   });
   $('#rp-body').addEventListener('click', e => {
+    if (e.target.closest('.pjd') || e.target.closest('input[data-pjd]')) return;
     if (e.target.closest('[data-rpgo]')) { RP.mode = 'pm'; renderRp(); window.scrollTo({ top: 0 }); return; }
     const sl = e.target.closest('[data-rpsel]'); if (sl) { RP.sel = sl.dataset.rpsel; renderRp(); return; }
     const pa = e.target.closest('[data-rpall]'); if (pa) { const on = pa.dataset.rpall === '1', G = rpRooms(rpData(), RP.q.replace(/\s/g, '')).find(g => g.rm === RP.sel); if (G) G.ppl.forEach(z => { const k = G.rm + '|' + z.nm; if (on) RP.open.add(k); else RP.open.delete(k); }); renderRp(); return; }
@@ -4995,11 +5019,11 @@ function exportProj(){
   const sm = [['실', '과제 수', '예산액', '집행액', '집행잔액', '집행률', '진행중'].map(H)];
   rooms.forEach(rm => { const t = sumR(R.rows.filter(r => r.x.room === rm)); sm.push([rm, N(t.n), N(t.bud), N(t.sp), N(t.bud - t.sp), PC(t.bud ? t.sp / t.bud : 0), N(t.pend)]); });
   { const t = sumR(R.rows); sm.push([TB('합계'), TN(t.n), TN(t.bud), TN(t.sp), TN(t.bud - t.sp), PC(t.bud ? t.sp / t.bud : 0), TN(t.pend)]); }
-  const pr = [['실', '과제 구분', '과제', '예산액', '집행액', '집행잔액', '집행률', '진행중', '비고', '연구책임자'].map(H)];
-  R.rows.forEach(r => pr.push([r.x.room, r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend), r.x.note, pmOf(r.x.key)]));
+  const pr = [['실', '과제 구분', '과제', '예산액', '집행액', '집행잔액', '집행률', '진행중', '비고', '연구책임자', '완료'].map(H)];
+  R.rows.forEach(r => pr.push([r.x.room, r.x.kind, r.x.name, N(r.bud), N(r.sp), N(r.bud - r.sp), PC(r.bud ? r.sp / r.bud : 0), N(r.pend), pjNoteDone(r.x) ? '' : r.x.note, pmOf(r.x.key), pjDone(r.x) ? '완료' : '']));
   const it = [['실', '과제 구분', '과제', '기금', '예산항목', '예산', '집행', '잔액', '진행중'].map(H)];
   R.rows.forEach(r => r.o.items.forEach(i => it.push([r.x.room, r.x.kind, r.x.name, FSHORT[i.p], i.label, N(i.bud), N(i.sp), N(i.bud - i.sp), N(i.pend)])));
-  saveXlsx('과제별_집행현황_' + YR + '.xlsx', [{ name: '실별 요약', widths: [22, 8, 16, 16, 16, 10, 14], freeze: 1, rows: sm }, { name: '과제별', widths: [20, 12, 36, 16, 16, 16, 10, 14, 10, 14], freeze: 1, rows: pr }, { name: '항목별', widths: [20, 12, 30, 12, 34, 14, 14, 14, 14], freeze: 1, rows: it }]);
+  saveXlsx('과제별_집행현황_' + YR + '.xlsx', [{ name: '실별 요약', widths: [22, 8, 16, 16, 16, 10, 14], freeze: 1, rows: sm }, { name: '과제별', widths: [20, 12, 36, 16, 16, 16, 10, 14, 10, 14, 8], freeze: 1, rows: pr }, { name: '항목별', widths: [20, 12, 30, 12, 34, 14, 14, 14, 14], freeze: 1, rows: it }]);
 }
 function wirePj(){
   $('#pj-m-view').addEventListener('click', () => { PJ.mode = 'view'; renderProj(); });
@@ -5010,7 +5034,9 @@ function wirePj(){
   $('#pj-kind').addEventListener('change', e => { PJ.kind = e.target.value; renderProj(); });
   $('#pj-q').addEventListener('input', e => { PJ.q = e.target.value; renderProj(); });
   $('#pj-xl').addEventListener('click', exportProj);
+  $('#pj-body').addEventListener('change', e => { const d = e.target.closest('input[data-pjd]'); if (d) pdSet(d.dataset.pjd, d.checked); });
   $('#pj-body').addEventListener('click', e => {
+    if (e.target.closest('.pjd')) return;
     const pf = e.target.closest('[data-pfix]'); if (pf) { pjPoolFix(pf.dataset.pfix); return; }
     const sv = e.target.closest('[data-pjsave]'); if (sv) { pjSave(sv.closest('tr')); return; }
     const tf = e.target.closest('[data-pjtf]'); if (tf) { pjTransfer(tf.dataset.pjtf); return; }
@@ -6371,6 +6397,76 @@ const XP = (function(){
       });
       out.set(bfile, bx);
     }
+    /* 연구과제별 집행현황(출연금 엑셀): 이월·수탁 과제의 수기 입력 칸(수식이 아닌 칸)만 장부 숫자로 + 완료 체크를 비고에 */
+    if (spec.proj) {
+      const PJS = spec.proj, PR = rep.proj = { keys: [], lost: [], left: [], miss: [], rows: 0, done: 0, undone: 0, yrSkip: !!PJS.yrSkip, err: PJS.err || '' };
+      if (!PR.err) try {
+        const nrm = t => String(t == null ? '' : t).replace(/\s+/g, '');
+        const isF = c => !!c && /<f[\s>\/]/.test(c.inner);
+        const keyOf = t => (/^\s*\([^)]*수탁[^)]*\)/.test(t) ? '수탁:' : '') + nrm(String(t).replace(/^\s*\([^)]*\)\s*/, ''));
+        const nmOf = k => k.replace(/^수탁:/, '');
+        const catOf = (lab, k) => { let t = nrm(lab).replace(/^\([^)]*\)/, ''); const n = nmOf(k); if (t.indexOf(n) === 0) t = t.slice(n.length); return t; };
+        const V = PJS.vals || {}, vk = Object.keys(V), allK = new Set(PJS.keys || []), D = PJS.done || {};
+        const seen = new Set(), left = new Map(), dK = new Set(), uK = new Set();
+        const shs = Array.from(wb.matchAll(/<sheet [^>]*?name="([^"]*)"/g)).map(x => unesc(x[1])).filter(n => /과제별/.test(n) && /집행/.test(n));
+        const pick = arr => { const y = arr.filter(n => n.indexOf(String(PJS.yr)) >= 0); return y.length ? (y.length === 1 ? y[0] : null) : (arr.length === 1 ? arr[0] : null); };
+        for (const snm of [pick(shs.filter(n => !/세부/.test(n))), pick(shs.filter(n => /세부/.test(n)))]) {
+          const file = snm ? sheetFile(snm) : null; if (!file || !byName.has(file)) continue;
+          const ps = parseSheet(out.has(file) ? out.get(file) : await textOf(byName.get(file))), rs = Array.from(ps.rows.keys()).sort((a, b) => a - b);
+          let H = null;   // 머리줄: 예산액·집행액·집행잔액·집행율·비고 칸
+          for (const r of rs.slice(0, 12)) {
+            const m = {};
+            cellsOf(ps.rows.get(r)).forEach((c, ci) => { const t = nrm(val(c, sst)), k = t === '예산액' ? 'bud' : t === '집행액' ? 'sp' : (t === '집행잔액' || t === '잔액') ? 'rest' : /^집행[율률]$/.test(t) ? 'rate' : t === '비고' ? 'note' : ''; if (k && m[k] == null) m[k] = ci; });
+            if (m.bud != null && m.sp != null) { H = Object.assign({ r }, m); break; }
+          }
+          if (!H) continue;
+          const eds = new Map(), ed = r => eds.get(r) || eds.set(r, new Map()).get(r);
+          const nums = (r, cs, bud, sp) => {
+            const set = (ci, v) => { if (ci == null || isF(cs.get(ci))) return; ed(r).set(ci, { v }); };
+            set(H.bud, bud); set(H.sp, sp); set(H.rest, bud - sp);
+            if (H.rate != null && bud) { const c = cs.get(H.rate); if (c && !isF(c) && typeof val(c, sst) === 'number') ed(r).set(H.rate, { v: sp / bud }); }
+          };
+          const its = new Map();   // 과제키 → 세부 항목 줄 [{ r, cs, cat }]
+          for (const r of rs) {
+            if (r <= H.r) continue;
+            const cs = cellsOf(ps.rows.get(r)); let lab = '';
+            for (let ci = H.bud - 1; ci >= 0; ci--) { const t = val(cs.get(ci), sst); if (typeof t === 'string' && t.trim()) { lab = t.trim(); break; } }
+            if (!/^\(/.test(lab)) continue;
+            const base = lab.replace(/\s*소\s*계\s*$/, ''), key = keyOf(base);
+            if (allK.has(key)) {   // 과제 줄(요약) · 소계 줄(세부)
+              if (V[key]) { nums(r, cs, V[key].bud, V[key].sp); seen.add(key); }
+              else if (/^수탁:/.test(key) || /^\s*\([^)]*이월/.test(base)) left.set(key, base.replace(/^\s*\([^)]*\)\s*/, ''));
+              if (H.note != null && Object.prototype.hasOwnProperty.call(D, key)) {
+                const nc = cs.get(H.note), cur = nrm(val(nc, sst));
+                if (D[key] && !cur && !isF(nc)) { ed(r).set(H.note, { v: '완료' }); dK.add(key); }
+                else if (!D[key] && cur === '완료' && !isF(nc)) { ed(r).set(H.note, { clear: true }); uK.add(key); }
+              }
+              continue;
+            }
+            if (isF(cs.get(H.bud)) && isF(cs.get(H.sp))) continue;   // 수식 줄(출연금 항목)은 건드리지 않음
+            const su = /^\s*\([^)]*수탁/.test(lab), rest = nrm(lab).replace(/^\([^)]*\)/, '');
+            let k = null; vk.forEach(x => { const n = nmOf(x); if (/^수탁:/.test(x) === su && rest.indexOf(n) === 0 && rest.length > n.length && (!k || n.length > nmOf(k).length)) k = x; });
+            if (k) (its.get(k) || its.set(k, []).get(k)).push({ r, cs, cat: catOf(lab, k) });
+          }
+          its.forEach((rows, k) => {   // 항목 줄: 같은 항목끼리 짝, 「기타」 줄은 짝이 없는 나머지 합
+            const used = new Set(), etc = [];
+            rows.forEach(x => {
+              const hit = V[k].items.filter(i => catOf(i.label, k) === x.cat);
+              if (hit.length) { hit.forEach(i => used.add(i)); nums(x.r, x.cs, hit.reduce((a, i) => a + i.bud, 0), hit.reduce((a, i) => a + i.sp, 0)); }
+              else if (/^기타/.test(x.cat)) etc.push(x);
+              else PR.miss.push(nmOf(k) + ' ' + x.cat + '(' + x.r + '행)');
+            });
+            const restI = V[k].items.filter(i => !used.has(i));
+            if (etc.length === 1) nums(etc[0].r, etc[0].cs, restI.reduce((a, i) => a + i.bud, 0), restI.reduce((a, i) => a + i.sp, 0));
+            else restI.filter(i => i.bud || i.sp).forEach(i => PR.miss.push(nmOf(k) + ' ' + i.label));
+          });
+          if (eds.size) { eds.forEach((e, r) => { ps.rows.set(r, writeRow(ps.rows.get(r), r, e)); PR.rows++; }); out.set(file, joinSheet(ps)); }
+        }
+        PR.keys = vk.filter(k => seen.has(k)).map(k => (PJS.names || {})[k] || nmOf(k));
+        PR.lost = vk.filter(k => !seen.has(k)).map(k => (PJS.names || {})[k] || nmOf(k));
+        PR.left = Array.from(left.values()); PR.done = dK.size; PR.undone = uK.size;
+      } catch(e){ PR.err = String(e && e.message || e); }
+    }
     /* 계산 다시 하게 하기 */
     newWb = newWb.replace(/<calcPr[^>]*\/>/, m => /fullCalcOnLoad/.test(m) ? m : m.replace('/>', ' fullCalcOnLoad="1"/>'));
     out.set('xl/workbook.xml', newWb);
@@ -6526,6 +6622,21 @@ function xpFundSpec(p){
       spec: { cash: { sheet: sc.sheet, first: (sc.top ? sc.top.length : 1) + 2, M: sc.map }, adds, work, statusMonth: now.getFullYear() === BY ? now.getMonth() + 1 : 0 } };
   });
 }
+/* 출연금 엑셀 「연구과제별 집행현황」에 넣을 이월·수탁 과제 숫자(지출 완료 기준)와 완료 체크 */
+function xpProjSpec(){
+  const P = (ROOT.proj && ROOT.proj.items) || []; if (!P.length) return null;
+  const BY = withFund('chul', () => DATA.baseYear || 2026), vals = {}, names = {}, done = {}, pd = pdMap();
+  if (YR === BY) {
+    const st = projStat();
+    P.forEach(x => {
+      if (!/^\s*\([^)]*이월/.test(x.name) && !/^수탁:/.test(x.key)) return;
+      const o = st.by.get(x.key); if (!o || !o.items.length) return;
+      vals[x.key] = { bud: o.lb, sp: o.sp, items: o.items.map(i => ({ label: i.label, bud: i.bud, sp: i.sp })) }; names[x.key] = pjNm(x.name);
+    });
+  }
+  P.forEach(x => { if (Object.prototype.hasOwnProperty.call(pd, x.key)) done[x.key] = !!pd[x.key]; });
+  return { yr: BY, yrSkip: YR !== BY, keys: P.map(x => x.key), vals, names, done };
+}
 async function xpBudEdits(u8, bsrc, ov, applied){
   const res = { sheet: bsrc ? bsrc.sheet : '', col: bsrc && bsrc.map ? bsrc.map.bud : -1, edits: [], miss: [] };
   if (!bsrc || !bsrc.map || bsrc.map.bud < 0 || !ov.length) return res;
@@ -6582,7 +6693,7 @@ async function xpExport(p){
   let rec = await xbGet(p);
   if (!rec || !rec.u8) { toast(FSHORT[p] + ' 원본 엑셀을 골라 주세요 (처음 한 번만)'); const f = await pickXlsx(); if (!f) return { ok: false, msg: FSHORT[p] + ': 원본 엑셀을 고르지 않아 건너뜀' }; rec = { name: f.name, at: new Date().toISOString(), u8: new Uint8Array(await f.arrayBuffer()) }; await xbPut(p, rec); }
   try {
-    const be = await xpBudEdits(rec.u8, fs.bsrc, fs.ov, rec.applied), out = await XP.build(rec.u8, Object.assign({}, fs.spec, { bud: be }));
+    const be = await xpBudEdits(rec.u8, fs.bsrc, fs.ov, rec.applied), out = await XP.build(rec.u8, Object.assign({}, fs.spec, { bud: be }, p === 'chul' ? { proj: (() => { try { return xpProjSpec(); } catch(e){ return { err: String(e && e.message || e) }; } })() } : {}));
     const name = xpName(rec.name), saved = await saveBytes(name, out.u8), R = out.rep;
     if (saved !== false) { const ap = {}; fs.ov.forEach(o => { if (o.chu && Object.keys(o.chu).length) ap[o.label] = o.chu; }); await xbPut(p, { name, at: new Date().toISOString(), u8: out.u8, ids: fs.ids, chain: (rec.chain || 0) + 1, last: todayS(), applied: ap }); }
     let m = FSHORT[p] + (rec.chain ? '(직전 갱신본 기준)' : '') + ': 이번에 새로 넣은 지출 완료 ' + R.added + '건' + (R.dup ? '(이미 있던 ' + R.dup + '건 제외)' : '') + (R.gy || R.pum ? ' · 결재중 ' + R.gy + '건 · 품의만 ' + R.pum + '건은 ' + R.month + '월 내역 맨 아래(주황 줄 위)에 참고로 적었습니다(합계·월말결산에는 안 들어감)' : '');
@@ -6592,6 +6703,19 @@ async function xpExport(p){
     if (R.dupFixed && R.dupFixed.length) m += ' · 같은 지출이 두 번 들어 있던 줄을 지웠습니다: ' + R.dupFixed.slice(0, 3).map(x => x.m + '월 ' + (x.label ? x.label + ' ' : '') + fmt(x.amt) + '원 (' + x.rows.join('·') + '행)').join(', ') + (R.dupFixed.length > 3 ? ' 외 ' + (R.dupFixed.length - 3) + '건' : '');
     if (R.dupRows && R.dupRows.length) m +=' · ⚠ 같은 지출이 엑셀에 두 번 들어 있습니다: ' + R.dupRows.slice(0, 3).map(x => x.m + '월 ' + (x.label ? x.label + ' ' : '') + fmt(x.amt) + '원 (' + x.rows.join('·') + '행)').join(', ') + (R.dupRows.length > 3 ? ' 외 ' + (R.dupRows.length - 3) + '건' : '') + ' — 엑셀에서 남는 줄을 지운 뒤, 다음 마감 때 「내가 고친 엑셀로 바꾸기」로 그 파일을 골라 주세요';
     if (be.miss.length || R.warn.length) m += ' · 예산 ' + (be.miss.length + R.warn.length) + '건은 엑셀에서 직접 고치세요';
+    if (R.proj) {
+      const P = R.proj, nm = a => a.slice(0, 3).join('·') + (a.length > 3 ? ' 외 ' + (a.length - 3) + '개' : '');
+      if (P.err) m += ' · ⚠ 연구과제별 집행현황 시트는 채우지 못했습니다(' + P.err + ') — 이번에는 직접 적어 주세요';
+      else {
+        if (P.yrSkip) m += ' · 지금 보는 연도가 ' + YR + '년이라 연구과제별 집행현황의 이월·수탁 숫자는 넣지 않았습니다';
+        if (P.keys.length) m += ' · 연구과제별 집행현황(요약·세부)에 이월·수탁 과제 ' + P.keys.length + '개(' + nm(P.keys) + ') 예산액·집행액을 장부대로 넣었습니다';
+        if (P.done) m += ' · 완료 체크한 과제 ' + P.done + '개는 비고에 「완료」를 적었습니다';
+        if (P.undone) m += ' · 완료를 푼 과제 ' + P.undone + '개는 비고의 「완료」를 지웠습니다';
+        if (P.left.length) m += ' · 장부에 자료가 없는 ' + nm(P.left) + ' 과제 줄은 그대로 두었습니다';
+        if (P.lost.length) m += ' · ⚠ 엑셀에서 과제 줄을 찾지 못함: ' + nm(P.lost);
+        if (P.miss.length) m += ' · ⚠ 세부 시트에서 짝을 못 찾은 항목: ' + nm(P.miss);
+      }
+    }
     { const pi = poolInfo(p), d = rsDiff(pi); if (pi && d) m += ' · ⚠ 연구용역비 총합이 ' + fmt(pi.total) + '원보다 ' + fmt(Math.abs(d)) + '원 ' + (d > 0 ? '적습니다' : '많습니다') + ' — 과제별 현황 → 예산 조정의 「차이 맞추기」를 누른 뒤 다시 받으세요'; }
     if (saved !== false && GH.cfg) { toast('팀원 화면에 ' + FSHORT[p] + ' 마감 엑셀을 올리는 중…'); const up = await ghClosePut(p, name, out.u8); m += up.ok ? ' · 팀원 화면(마감 엑셀 받기)에도 올렸습니다' : ' · ⚠ 팀원 화면에는 올리지 못했습니다(' + up.err + ') — 팀 공유 → 마감 엑셀에서 다시 올리세요'; }
     return { ok: true, msg: m, name };
