@@ -988,6 +988,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
         <li><b>출연금에서 예산이 모자라면 부족한 만큼은 이월출연금에서 나갈 수 있습니다.</b> 출연금 작업창에서 예산이 모자라는 건에 「예산 부족 … → 이월출연금에서」가 나오고, 누르면 부족한 금액이 이월출연금 작업창으로 넘어갑니다.</li>
         <li>「관리」는 세 통장을 한곳에서 관리합니다. 위쪽의 「관리할 통장」으로 통장을 바꿔 가며 장부·기간별 보고·연초 예산·예산 이전·분류 규칙을 고칩니다. (세입세출외 대조와 통장 대조는 관리에서 뺐습니다. 세입세출외 대조는 「세입세출외」 탭에 있습니다.)</li>
         <li>「세입세출외 → 기타소득(수당) 처리」 아래쪽 「저장된 건」에서 여러 건을 체크하면 <b>농협 업로드 파일을 한 파일로</b> 받습니다. 원천세는 <b>품의서마다 그 품의서 사람들 몫(소득세+지방소득세)을 합쳐 한 줄</b>로, 그 품의서 사람들 줄 바로 다음에 들어갑니다. 지출 완료가 아닌 건은 미리 체크되어 있습니다.</li>
+        <li><b>새 현안과제</b>는 「과제별 현황 → 예산 조정 → 새 현안과제 만들기」에서 실·이름·항목별 예산을 넣어 만듭니다. 넣은 예산만큼 고른 풀(현안연구사업(풀 예산))에서 빠지고, 업무 마감 때 출연금 엑셀의 월말결산 빈 과제 칸과 연구과제별 집행현황(요약·세부)에도 자동으로 들어갑니다. 지출·품의가 없고 아직 마감 엑셀에 안 들어간 과제는 지울 수 있습니다.</li>
         <li><b>예산을 바꾸면 엑셀 갱신본의 월말결산에 이렇게 들어갑니다.</b> 총예산(E)은 「당초+추경」 합계 수식을 그대로 두고, 과제 예산 변경·연초 예산 입력·예산 이전은 <b>당초</b> 칸에, 「관리 → 추경」에서 넣은 금액은 고른 <b>1~4차추경</b> 칸에 들어갑니다. 그래서 소계가 맞습니다.</li>
         <li>「업무 마감」에서 받는 집행현황 엑셀 갱신본은 <b>직전 마감 때 받은 갱신본을 기준으로 이어 붙입니다.</b> 그래서 건수도 지난 마감 이후 새로 넣은 건만 셉니다. 엑셀을 직접 고쳤다면 마감 창의 「내가 고친 엑셀로 바꾸기」로 그 파일을 기준으로 삼으세요.</li>
       </ul>
@@ -1477,7 +1478,7 @@ function snapBase(){
   const strip = o => {
     const c = Object.assign({}, o);
     ['learned', 'lkw', 'noteChul'].forEach(k => delete c[k]);
-    if (Array.isArray(c.cash)) c.cash = c.cash.filter(x => x && Number(x[3]) > 0).map(x => { const o = [x[0], x[1], 0, x[3], x[4], String(x[5] || '').slice(0, 200)]; if (x[6] && x[6].length) o.push([1]); return o; });
+    if (Array.isArray(c.cash)) c.cash = c.cash.filter(x => x && Number(x[3])).map(x => { const o = [x[0], x[1], 0, x[3], x[4], String(x[5] || '').slice(0, 200)]; if (x[6] && x[6].length) o.push([1]); return o; });
     if (c.src) c.src = { file: c.src.file, at: c.src.at };
     return c;
   };
@@ -1501,7 +1502,7 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.2', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.3.2', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
@@ -2717,7 +2718,7 @@ function lfData(p, label){
     const lf = agg.leaf.get(label); if (!lf) return null;
     const done = [], pend = [];
     if (YR === (DATA.baseYear || 2026) && !/정기예금/.test(label)) (DATA.cash || []).forEach(x => {
-      if (!x || x[4] !== label || !(Number(x[3]) > 0)) return;
+      if (!x || x[4] !== label || !Number(x[3])) return;   // 환급·환수처럼 마이너스 지급액도 넣음 (집행액에 들어가 있음)
       const m = Number(x[0]) || 0, d = Number(x[1]) || 0;
       done.push({ m, d, dl: m ? (d ? m + '/' + d : m + '월') : '미정', t: String(x[5] || ''), a: Number(x[3]) || 0, src: '원본 장부', card: !!(x[6] && x[6].length) });
     });
@@ -4939,15 +4940,17 @@ function renderPjEdit(R){
       '<tr><td><b>합계 확인</b></td><td class="num"><b class="' + (diff ? 'neg' : '') + '">' + fmt(sumP + pi.assigned) + '</b></td><td colspan="2">' + (diff ? '<span class="neg">총합과 ' + fmt(diff) + '원 차이</span>' : '<span style="color:var(--good)">총합과 일치</span>') + '</td></tr></tbody></table></div>' + pjFixBtn(pi, diff, cur) +
       '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted">과제 예산을 바꾸면 자동으로 늘고 줄 풀</span><select class="field pj-poolsel" data-p="' + pi.p + '" style="height:32px"><option value="">(자동 조정 안 함)</option>' + pi.items.map(i => '<option value="' + esc(i.label) + '"' + (i.label === cur ? ' selected' : '') + '>' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select></div>' +
       (pi.items.length > 1 ? '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center" data-tf="' + pi.p + '"><span class="muted">풀끼리 옮기기</span><select class="field tf-from" style="height:32px">' + pi.items.map(i => '<option value="' + esc(i.label) + '">' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select><span class="muted">→</span><select class="field tf-to" style="height:32px">' + pi.items.map((i, k) => '<option value="' + esc(i.label) + '"' + (k === 1 ? ' selected' : '') + '>' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select><input class="field num tf-a" placeholder="금액" style="height:32px;width:130px"><button class="btn sm" data-pjtf="' + pi.p + '">옮기기</button></div>' : '') + '</div>';
+    if (pi.p === 'chul') h += renderPjNew();
   });
+  if (!pools.some(pi => pi.p === 'chul')) h += renderPjNew();
   const rows = R.vis.filter(r => r.x.key.indexOf('수탁:') !== 0);
   h += '<div class="tw"><table class="pj-edt"><thead><tr><th>과제</th>' + PCATS.map(c => '<th class="r">' + c + '</th>').join('') + '<th class="r">과제 합계</th><th class="r">집행</th><th></th></tr></thead><tbody>';
   Array.from(new Set(rows.map(r => r.x.room))).forEach(rm => {
     h += '<tr class="pj-kind"><td colspan="' + (PCATS.length + 4) + '"><b>' + esc(rm) + '</b></td></tr>';
     rows.filter(r => r.x.room === rm).forEach(r => {
-      h += '<tr data-pjrow="' + esc(rm + '|' + r.x.key) + '"><td style="white-space:nowrap">' + esc(r.x.name) + '<span class="sub2">' + esc(r.x.kind) + '</span></td>';
+      h += '<tr data-pjrow="' + esc(rm + '|' + r.x.key) + '"><td style="white-space:nowrap">' + esc(r.x.name) + '<span class="sub2">' + esc(r.x.kind) + (r.x.made ? ' · ' + esc(mdLabel(r.x.made)) + ' 가계부에서 만듦' : '') + '</span></td>';
       PCATS.forEach(c => { const it = r.o.items.find(i => projCat(i.label) === c); h += it ? '<td class="num" style="min-width:112px"><input class="cell-in num pj-in" data-p="' + it.p + '" data-lab="' + esc(it.label) + '" data-orig="' + it.bud + '" data-sp="' + it.sp + '" value="' + fmt(it.bud) + '" inputmode="numeric" aria-label="' + esc(it.label) + '"><span class="sub2">집행 ' + fmt(it.sp) + '</span></td>' : '<td class="num muted">–</td>'; });
-      h += '<td class="num" style="min-width:120px"><span class="pj-sum" data-orig="' + r.bud + '">' + fmt(r.bud) + '</span><span class="sub2 pj-dl"></span></td><td class="num">' + fmt(r.sp) + '</td><td class="act"><button class="btn sm primary" data-pjsave="1">저장</button></td></tr>';
+      h += '<td class="num" style="min-width:120px"><span class="pj-sum" data-orig="' + r.bud + '">' + fmt(r.bud) + '</span><span class="sub2 pj-dl"></span></td><td class="num">' + fmt(r.sp) + '</td><td class="act"><button class="btn sm primary" data-pjsave="1">저장</button>' + (r.x.made && !r.x.xl && !r.sp && !r.pend ? ' <button class="btn sm' + (PJN.del === r.x.key ? ' danger' : '') + '" type="button" data-pjdel="' + esc(r.x.key) + '">' + (PJN.del === r.x.key ? '정말 지우기' : '지우기') + '</button>' : '') + '</td></tr>';
     });
   });
   h += '</tbody></table></div><p class="sec-p" style="margin-top:10px">수탁과제와 풀·일반 항목의 예산은 「관리 → 연초 예산」에서 바꿉니다. 과제 예산을 바꾸면 업무 마감 때 받는 엑셀 갱신본의 월말결산에 <b>총예산과 당초 칸이 같이</b> 바뀝니다. (1차·2차 추경으로 넣는 예산은 「관리 → 추경」)</p>';
@@ -5013,6 +5016,136 @@ function pjTransfer(p){
   withFund(p, () => { const mp = new Map(BM[YR] || []); mp.set(from, f.bud - a); mp.set(to, t.bud + a); Store.setBudget(YR, Array.from(mp.entries()), { id: uid(), ts: Date.now(), kind: 'xfer', from, to, a, memo: '과제별 탭 풀 예산 이전' }); });
   toast('풀 예산을 옮겼습니다 — ' + fmt(a) + '원');
 }
+/* ───────── 새 현안과제 만들기 ───────── */
+const PJN = { room: '', name: '', pm: '', a: {}, del: null, pi: null };
+const pjnNm = v => String(v || '').replace(/^\s*\(\s*현안\s*\)\s*/, '').replace(/\s*소\s*계\s*$/, '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+function pjnLabels(nm){ const o = {}; PCATS.forEach(c => { o[c] = '(현안) ' + nm + ' ' + c; }); return o; }
+function pjnCheck(){
+  const nm = pjnNm(PJN.name), name = '(현안) ' + nm, key = pjKey(name), P = (ROOT.proj && ROOT.proj.items) || [], labels = pjnLabels(nm);
+  const amts = {}; let total = 0, bad = '';
+  PCATS.forEach(c => { const t = String(PJN.a[c] || '').trim(), v = t ? parseAmount(t) : 0; if (v == null || v < 0) bad = c; amts[c] = v > 0 ? v : 0; total += v > 0 ? v : 0; });
+  const pi = PJN.pi || (PJN.pi = poolInfo('chul')), sel = pi ? ((PJ.pool.chul === undefined ? defPool(pi) : PJ.pool.chul) || defPool(pi)) : '', it = pi && pi.items.find(i => i.label === sel);
+  const BY = ROOT.baseYear || 2026, room = PJN.room || '', ms = ROOT.master || [];
+  let err = '';
+  if (!nm) err = '과제 이름을 적어 주세요';
+  else if (P.some(x => x.key === key)) err = '「' + nm + '」 과제가 이미 있습니다';
+  else if (PCATS.some(c => ms.some(m => m[0] === labels[c]) || S.allR.some(r => r.t === 'item' && r.so === labels[c]))) err = '「' + nm + '」 이름의 예산 항목이 이미 있습니다';
+  else if (!room) err = '실을 고르세요';
+  else if (bad) err = bad + ' 금액을 확인하세요';
+  else if (!total) err = '예산을 한 항목 이상 넣어 주세요';
+  else if (YR !== BY) err = BY + '년을 보고 있을 때 만들 수 있습니다 (지금 ' + YR + '년)';
+  else if (!it) err = '출연금 연구용역비 풀 정보가 없어 만들 수 없습니다';
+  else if (it.bud < total) err = '「' + shLab(sel) + '」 예산이 ' + fmt(total - it.bud) + '원 모자랍니다';
+  return { err, nm, name, key, labels, amts, total, room, pool: it ? { label: sel, bud: it.bud } : null };
+}
+function pjnMsg(c){
+  if (c.err && (PJN.name.trim() || c.total)) return '<span class="neg">' + esc(c.err) + '</span>';
+  if (!c.pool) return esc(c.err || '');
+  return '풀 「' + esc(shLab(c.pool.label)) + '」 ' + fmt(c.pool.bud) + (c.total ? ' → <b>' + fmt(c.pool.bud - c.total) + '</b>' : '') + '원';
+}
+function pjnLive(){ const c = pjnCheck(), sm = $('#pjn-sum'), m = $('#pjn-msg'); if (sm) sm.textContent = fmt(c.total); if (m) m.innerHTML = pjnMsg(c); }
+function renderPjNew(){
+  const P = (ROOT.proj && ROOT.proj.items) || [], rooms = Array.from(new Set(P.map(x => x.room))).filter(Boolean);
+  if (!PJN.room || rooms.indexOf(PJN.room) < 0) PJN.room = rooms[0] || '';
+  PJN.pi = null; const c = pjnCheck(), names = Array.from(new Set(Object.values(pmMap()))).filter(Boolean).sort();
+  return '<div class="card box" id="pjn" style="margin-bottom:12px"><h3 class="sec-h" style="font-size:14px;margin:0 0 4px">새 현안과제 만들기</h3>' +
+    '<p class="sec-p" style="margin:0 0 8px">과제 항목(인건비·회의비·여비·수용비·조사비)을 만들고, 넣은 예산만큼 바로 위에서 고른 풀(「과제 예산을 바꾸면 자동으로 늘고 줄 풀」)에서 뺍니다. 업무 마감 때 받는 출연금 엑셀에도 자동으로 들어갑니다(월말결산 빈 과제 칸 · 연구과제별 집행현황 요약·세부).</p>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' +
+      '<select class="field" id="pjn-room" style="height:34px" aria-label="실">' + rooms.map(r => '<option value="' + esc(r) + '"' + (r === PJN.room ? ' selected' : '') + '>' + esc(r) + '</option>').join('') + '</select>' +
+      '<span class="muted">(현안)</span><input class="field" id="pjn-name" value="' + esc(PJN.name) + '" placeholder="과제 이름 (예: 재난안전)" maxlength="30" style="height:34px;width:190px" aria-label="과제 이름">' +
+      '<input class="field" id="pjn-pm" value="' + esc(PJN.pm) + '" list="pjn-pms" placeholder="연구책임자 (선택)" maxlength="30" style="height:34px;width:150px" aria-label="연구책임자"><datalist id="pjn-pms">' + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>' +
+    '</div>' +
+    '<div class="tw"><table class="pjn-t"><thead><tr>' + PCATS.map(k => '<th class="r">' + k + '</th>').join('') + '<th class="r">과제 합계</th></tr></thead><tbody><tr>' +
+      PCATS.map(k => '<td class="num" style="min-width:112px"><input class="cell-in num pjn-a" data-cat="' + k + '" value="' + esc(PJN.a[k] || '') + '" placeholder="0" inputmode="numeric" aria-label="' + k + '"></td>').join('') +
+      '<td class="num" style="min-width:110px"><b id="pjn-sum">' + fmt(c.total) + '</b></td></tr></tbody></table></div>' +
+    '<div class="row" style="margin-top:8px;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" id="pjn-go">과제 만들기</button><span class="muted" id="pjn-msg">' + pjnMsg(c) + '</span></div></div>';
+}
+/* 장부 파일 안 예산(출연금 YR년)에 금액을 넣거나(set) 빼고(del) 기록(log)을 남김 — Store.setBudget과 같은 모양 */
+function budPut(d, p, y, set, logEnt, del){
+  const same = b => b.y === y && (b.p || 'chul') === p, id = p === 'chul' ? String(y) : p + '-' + y, k = d.budgets.findIndex(same);
+  const mp = new Map(k >= 0 ? (d.budgets[k].amts || []) : []); set.forEach((v, l) => mp.set(l, v)); (del || []).forEach(l => { if (!set.has(l)) mp.delete(l); });
+  const ol = (k >= 0 && d.budgets[k].log) || [], chu = (k >= 0 && d.budgets[k].chu) || [];
+  const v = { id, y, amts: Array.from(mp.entries()), p }, l2 = logEnt ? ol.concat([logEnt]) : ol; if (l2.length) v.log = l2; if (chu.length) v.chu = chu;
+  if (k >= 0) d.budgets[k] = v; else d.budgets.push(v);
+}
+function baseRefresh(){ useFund(PART); computeAgg(); PJN.pi = null; dirty.proj = 1; dirty.rp = 1; }
+async function pjnCreate(){
+  if (guardFile()) return;
+  if (S.mode !== 'file') { toast('장부 파일을 연결한 뒤에 만들 수 있습니다'); return; }
+  PJN.pi = null; const c = pjnCheck(); if (c.err) { toast(c.err); pjnLive(); return; }
+  const ms = ROOT.master, tp = ms.find(m => /^\(현안\)/.test(m[0]) && projKeyOfLabel(m[0])) || ms.find(m => projKeyOfLabel(m[0]) && !/^\(수탁/.test(m[0]));
+  const dae = tp ? tp[1] : '연구사업운영', jung = tp ? tp[2] : '연구용역비';
+  const rows = PCATS.map(k => [c.labels[k], dae, jung, 0, 0, c.labels[k].replace(/\s+/g, '')]);
+  const P = ROOT.proj.items; let pos = -1; P.forEach((x, i) => { if (x.room === c.room && /현안/.test(x.kind)) pos = i; }); if (pos < 0) P.forEach((x, i) => { if (x.room === c.room) pos = i; }); pos = pos < 0 ? P.length : pos + 1;
+  const item = { room: c.room, kind: '현안과제', name: c.name, key: c.key, bud: c.total, note: '', made: todayS(), pool: c.pool.label };
+  const pmName = String(PJN.pm || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  const set = new Map(); PCATS.forEach(k => { if (c.amts[k]) set.set(c.labels[k], c.amts[k]); }); set.set(c.pool.label, c.pool.bud - c.total);
+  const logEnt = { id: uid(), ts: Date.now(), kind: 'xfer', from: c.pool.label, to: c.name, a: c.total, memo: '새 현안과제 만들기', fb: c.pool.bud, tb: 0 };
+  const pm0 = ROOT.pm;
+  rows.forEach(r => ms.push(r.slice())); P.splice(pos, 0, Object.assign({}, item)); if (pmName) ROOT.pm = Object.assign({}, pmMap(), { [c.key]: pmName });
+  baseRefresh();
+  const ok = await Store._file(d => {
+    const b = d.base; if (!b || !Array.isArray(b.master) || !b.proj || !Array.isArray(b.proj.items)) return;
+    rows.forEach(r => { if (!b.master.some(m => m[0] === r[0])) b.master.push(r.slice()); });
+    if (!b.proj.items.some(x => x.key === c.key)) b.proj.items.splice(Math.min(pos, b.proj.items.length), 0, Object.assign({}, item));
+    if (pmName) b.pm = Object.assign({}, b.pm || {}, { [c.key]: pmName });
+    budPut(d, 'chul', YR, set, logEnt);
+  });
+  if (ok === false) {
+    const ls = new Set(rows.map(r => r[0])); for (let i = ms.length - 1; i >= 0; i--) if (ls.has(ms[i][0])) ms.splice(i, 1);
+    const j = P.findIndex(x => x.key === c.key); if (j >= 0) P.splice(j, 1); ROOT.pm = pm0; baseRefresh(); Store.emit();
+    toast('저장하지 못했습니다. 장부 파일 연결을 확인해 주세요'); return;
+  }
+  if (pmName) pmSum();
+  PJN.name = ''; PJN.pm = ''; PJN.a = {}; baseRefresh(); Store.emit();
+  toast('「' + c.name + '」' + eulr(c.name) + ' 만들었습니다 — ' + fmt(c.total) + '원 · ' + shLab(c.pool.label) + ' ' + fmt(c.pool.bud) + ' → ' + fmt(c.pool.bud - c.total) + '원');
+}
+function pjnDelAsk(key){
+  if (PJN.del === key) { PJN.del = null; pjnDelete(key); return; }
+  PJN.del = key; renderProj(); setTimeout(() => { if (PJN.del === key) { PJN.del = null; renderProj(); } }, 3500);
+}
+async function pjnDelete(key){
+  if (guardFile()) return;
+  const P = ROOT.proj.items, i = P.findIndex(x => x.key === key), x = P[i]; if (!x || !x.made) return;
+  if (x.xl) { toast('이미 마감 엑셀에 들어간 과제라 지울 수 없습니다'); return; }
+  if (YR !== (ROOT.baseYear || 2026)) { toast((ROOT.baseYear || 2026) + '년을 보고 있을 때 지울 수 있습니다'); return; }
+  const ms = ROOT.master, ls = new Set(ms.filter(m => projKeyOfLabel(m[0]) === key).map(m => m[0]));
+  const used = withFund('chul', () => S.allE.some(e => (e.p || 'chul') === 'chul' && ls.has(e.st ? wkLabel(e) : resolveText(e.t || '', e.ov).label)));
+  if (used) { toast('이 과제 항목으로 넣은 지출·품의가 있어 지울 수 없습니다'); return; }
+  const pi = poolInfo('chul'), pool = pi && (pi.items.find(it => it.label === x.pool) || pi.items.find(it => it.label === defPool(pi)));
+  const back = withFund('chul', () => Array.from(ls).reduce((a, l) => a + ((agg.leaf.get(l) || {}).bud || 0), 0));
+  const set = new Map(); if (pool && back) set.set(pool.label, pool.bud + back);
+  const logEnt = pool && back ? { id: uid(), ts: Date.now(), kind: 'xfer', from: x.name, to: pool.label, a: back, memo: '현안과제 지움', fb: back, tb: pool.bud } : null;
+  const m0 = ms.slice(), p0 = P.slice(), pm0 = ROOT.pm, pd0 = ROOT.pdone;
+  for (let j = ms.length - 1; j >= 0; j--) if (ls.has(ms[j][0])) ms.splice(j, 1);
+  P.splice(i, 1);
+  if (ROOT.pm && ROOT.pm[key] != null) { ROOT.pm = Object.assign({}, ROOT.pm); delete ROOT.pm[key]; }
+  if (ROOT.pdone && ROOT.pdone[key] != null) { ROOT.pdone = Object.assign({}, ROOT.pdone); delete ROOT.pdone[key]; }
+  baseRefresh();
+  const ok = await Store._file(d => {
+    const b = d.base; if (!b) return;
+    if (Array.isArray(b.master)) b.master = b.master.filter(m => !ls.has(m[0]));
+    if (b.proj && Array.isArray(b.proj.items)) b.proj.items = b.proj.items.filter(y => y.key !== key);
+    if (b.pm) delete b.pm[key]; if (b.pdone) delete b.pdone[key];
+    budPut(d, 'chul', YR, set, logEnt, Array.from(ls));
+  });
+  if (ok === false) { ms.length = 0; m0.forEach(m => ms.push(m)); P.length = 0; p0.forEach(y => P.push(y)); ROOT.pm = pm0; ROOT.pdone = pd0; baseRefresh(); Store.emit(); toast('저장하지 못했습니다. 장부 파일 연결을 확인해 주세요'); return; }
+  pmSum(); baseRefresh(); Store.emit();
+  toast('「' + x.name + '」' + eulr(x.name) + ' 지웠습니다' + (pool && back ? ' — ' + fmt(back) + '원은 ' + shLab(pool.label) + euro(shLab(pool.label)) + ' 돌아갔습니다' : ''));
+}
+/* 마감 엑셀에 넣을 새 과제(가계부에서 만든 것) */
+function xpStructSpec(){
+  const P = ((ROOT.proj && ROOT.proj.items) || []).filter(x => x.made); if (!P.length) return null;
+  const src = ROOT.src && ROOT.src.bud;
+  return { yr: ROOT.baseYear || 2026, cats: PCATS, bud: src && src.sheet ? { sheet: src.sheet, so: src.map && src.map.so >= 0 ? src.map.so : 1 } : null,
+    add: P.map(x => ({ key: x.key, name: x.name, room: x.room, kind: x.kind, labels: pjnLabels(pjnNm(x.name)) })) };
+}
+/* 마감 엑셀에 다 들어간 새 과제는 표시(그 뒤로는 지우기 안 됨) */
+async function pjnMarkXl(keys){
+  const P = (ROOT.proj && ROOT.proj.items) || [], ks = (keys || []).filter(k => P.some(x => x.key === k && x.made && !x.xl)); if (!ks.length || S.mode !== 'file') return;
+  const t = todayS(); P.forEach(x => { if (ks.indexOf(x.key) >= 0) x.xl = t; });
+  await Store._file(d => { const b = d.base; if (b && b.proj && Array.isArray(b.proj.items)) b.proj.items.forEach(x => { if (ks.indexOf(x.key) >= 0) x.xl = t; }); });
+}
 function exportProj(){
   const R = projRows(); if (!R.P.length) return;
   const rooms = Array.from(new Set(R.rows.map(r => r.x.room)));
@@ -5028,8 +5161,17 @@ function exportProj(){
 function wirePj(){
   $('#pj-m-view').addEventListener('click', () => { PJ.mode = 'view'; renderProj(); });
   $('#pj-m-edit').addEventListener('click', () => { PJ.mode = 'edit'; renderProj(); });
-  $('#pj-body').addEventListener('input', e => { if (e.target.classList.contains('pj-in')) pjRowCalc(e.target.closest('tr')); });
-  $('#pj-body').addEventListener('change', e => { if (e.target.classList.contains('pj-poolsel')) { PJ.pool[e.target.dataset.p] = e.target.value; document.querySelectorAll('#pj-body tr[data-pjrow]').forEach(pjRowCalc); } });
+  $('#pj-body').addEventListener('input', e => {
+    const t = e.target;
+    if (t.classList.contains('pj-in')) pjRowCalc(t.closest('tr'));
+    else if (t.id === 'pjn-name') { PJN.name = t.value; pjnLive(); }
+    else if (t.id === 'pjn-pm') PJN.pm = t.value;
+    else if (t.classList.contains('pjn-a')) { PJN.a[t.dataset.cat] = t.value; pjnLive(); }
+  });
+  $('#pj-body').addEventListener('change', e => {
+    if (e.target.classList.contains('pj-poolsel')) { PJ.pool[e.target.dataset.p] = e.target.value; document.querySelectorAll('#pj-body tr[data-pjrow]').forEach(pjRowCalc); PJN.pi = null; pjnLive(); }
+    if (e.target.id === 'pjn-room') PJN.room = e.target.value;
+  });
   $('#pj-room').addEventListener('change', e => { PJ.room = e.target.value; renderProj(); });
   $('#pj-kind').addEventListener('change', e => { PJ.kind = e.target.value; renderProj(); });
   $('#pj-q').addEventListener('input', e => { PJ.q = e.target.value; renderProj(); });
@@ -5037,6 +5179,8 @@ function wirePj(){
   $('#pj-body').addEventListener('change', e => { const d = e.target.closest('input[data-pjd]'); if (d) pdSet(d.dataset.pjd, d.checked); });
   $('#pj-body').addEventListener('click', e => {
     if (e.target.closest('.pjd')) return;
+    if (e.target.closest('#pjn-go')) { pjnCreate(); return; }
+    const pdl = e.target.closest('[data-pjdel]'); if (pdl) { pjnDelAsk(pdl.dataset.pjdel); return; }
     const pf = e.target.closest('[data-pfix]'); if (pf) { pjPoolFix(pf.dataset.pfix); return; }
     const sv = e.target.closest('[data-pjsave]'); if (sv) { pjSave(sv.closest('tr')); return; }
     const tf = e.target.closest('[data-pjtf]'); if (tf) { pjTransfer(tf.dataset.pjtf); return; }
@@ -5137,10 +5281,11 @@ function wkSelUpdate(){
   ['gyeol', 'pum'].forEach(g => { const c = document.querySelector('#p-work .wk-selall[data-grp="' + g + '"]'); if (!c) return; const l = S.work.filter(e => e.st === g); const n = l.filter(e => WK.sel.has(e.id)).length; c.checked = l.length > 0 && n === l.length; c.indeterminate = n > 0 && n < l.length; });
   const L = S.work.filter(e => WK.sel.has(e.id));
   if (!L.length) { bar.hidden = true; return; }
-  const sm = l => l.reduce((a, e) => a + (Number(e.a) || 0), 0), tot = sm(L), card = sm(L.filter(e => e.pay === 'card')), norm0 = tot - card, noA = L.filter(e => !(Number(e.a) > 0)).length, nP = L.filter(e => e.st === 'pum').length, nG = L.filter(e => e.st === 'gyeol').length, bb = bookBalance();
+  const sm = l => l.reduce((a, e) => a + (Number(e.a) || 0), 0), tot = sm(L), card = sm(L.filter(e => e.pay === 'card')), norm0 = tot - card, noA = L.filter(e => !Number(e.a)).length, nRf = L.filter(e => Number(e.a) < 0).length, nP = L.filter(e => e.st === 'pum').length, nG = L.filter(e => e.st === 'gyeol').length, bb = bookBalance();
   bar.hidden = false;
   bar.innerHTML = '선택 <b>' + L.length + '건</b> 합계 <b style="font-size:17px">' + fmt(tot) + '원</b>' + '' +
     (noA ? ' <span class="neg">· 금액 미정 ' + noA + '건 포함</span>' : '') +
+    (nRf ? ' <span class="muted">· 반납·환불(−) ' + nRf + '건 포함</span>' : '') +
     (bb ? '<br>모두 지출하면 ' + esc(FSHORT[PART]) + ' 통장 잔액 <b>' + fmt(bb.bal) + '</b>원 → <b class="' + (bb.bal - tot < 0 ? 'neg' : '') + '">' + fmt(bb.bal - tot) + '</b>원' : '') +
     ' <button class="btn sm" id="wk-selclr" style="margin-left:8px">선택 해제</button>' +
     (nP || nG ? '<br>' + (nP ? '<button class="btn sm primary" id="wk-bulk-gy">선택한 품의 ' + nP + '건 → 지출결의 올림</button> ' : '') + (nG ? '지출일자 <input type="date" class="field" id="wk-bulkd" value="' + esc(WK.bd || '') + '" style="height:30px"> <button class="btn sm primary" id="wk-bulk-done">선택한 결재중 ' + nG + '건 지출 완료</button>' : '') : '');
@@ -6005,6 +6150,8 @@ async function doImport(){
   toast('엑셀로 장부를 바꿨습니다 — 「다시 열기」를 누르세요');
 }
 /* ───────── 원본 엑셀(.xlsx)을 서식·수식 그대로 두고 고쳐 쓰기 ───────── */
+const jsLast = t => { const x = String(t || '').replace(/[)\]」』'"\s]+$/, ''), c = x.charCodeAt(x.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : -1; };
+const eulr = t => jsLast(t) > 0 ? '을' : '를', euro = t => { const j = jsLast(t); return j > 0 && j !== 8 ? '으로' : '로'; };
 const XP = (function(){
   const dec = new TextDecoder(), enc = new TextEncoder();
   const T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -6279,9 +6426,16 @@ const XP = (function(){
       const lastKeepOf = () => { let lk = b.start - 1, any = false; for (let r = b.start; r <= b.end; r++) { if (!sh.rows.has(r)) continue; const ri = rowInfo(r); if (ri.keep) { lk = r; any = true; } } return lk; };
       let lk = lastKeepOf();
       // 이미 들어 있는 건 건너뛰기
-      const seen = new Set(); for (let r = b.scan0; r < b.wol; r++) { if (!sh.rows.has(r)) continue; const ri = rowInfo(r); if (ri.keep) { seen.add(Math.round(Math.abs(ri.out || ri.inn)) + '|' + norm(ri.text)); const din = ri.inn > 0 ? ri.inn : ri.out < 0 ? -ri.out : 0; if (din && (isDepo(ri.label) || (!ri.label.trim() && /예금/.test(String(ri.text))))) seen.add('D|' + Math.round(din)); } }
+      //  같은 금액·같은 제목이 여러 건이면 엑셀에 있는 줄 수만큼만 건너뜀 (있다/없다로만 보면 두 번째 건이 빠짐)
+      const seen = new Map(), cnt = k => seen.get(k) || 0, put = k => seen.set(k, cnt(k) + 1), use = k => seen.set(k, cnt(k) - 1);
+      for (let r = b.scan0; r < b.wol; r++) { if (!sh.rows.has(r)) continue; const ri = rowInfo(r); if (ri.keep) { put(Math.round(Math.abs(ri.out || ri.inn)) + '|' + norm(ri.text)); const din = ri.inn > 0 ? ri.inn : ri.out < 0 ? -ri.out : 0; if (din && (isDepo(ri.label) || (!ri.label.trim() && /예금/.test(String(ri.text))))) put('D|' + Math.round(din)); } }
       const lines = [];
-      (adds.get(m) || []).forEach(a => { const key = Math.round(Math.abs(a.out || a.inn)) + '|' + norm(a.text), dk = a.dep ? 'D|' + Math.round(Math.abs(a.inn)) : ''; if (seen.has(key) || (dk && seen.has(dk))) { rep.dup++; return; } seen.add(key); if (dk) seen.add(dk); lines.push({ k: 'd', a }); rep.added++; });
+      (adds.get(m) || []).forEach(a => {
+        const key = Math.round(Math.abs(a.out || a.inn)) + '|' + norm(a.text), dk = a.dep ? 'D|' + Math.round(Math.abs(a.inn)) : '';
+        if (cnt(key) > 0) { use(key); if (dk && cnt(dk) > 0) use(dk); rep.dup++; return; }
+        if (dk && cnt(dk) > 0) { use(dk); rep.dup++; return; }
+        lines.push({ k: 'd', a }); rep.added++;
+      });
       const pl = [];
       if (m === tm) {
         const g = work.filter(w => w.st === 'gyeol'), p = work.filter(w => w.st === 'pum');
@@ -6480,6 +6634,183 @@ const XP = (function(){
     }
     return { u8: await writeZip(files), rep };
   }
+  /* ───────── 새 현안과제를 출연금 엑셀에 넣기 (2026-12-03) ─────────
+     ① 월말결산: 이름 없는 6줄(소계 줄에 =SUM(F다음:F다섯째) 수식) = 빈 과제 칸에 소계·항목 이름을 적음 (예산은 뒤의 예산 반영이 당초 칸에)
+        이미 있으면 그대로, 소계 이름만 다르면(예: 「(현안)재난안전」) 「(현안) 재난안전 소계」로 고침
+     ② 연구과제별 집행현황(요약 1줄 · 세부 소계+항목 6줄): 그 실의 현안과제 묶음 끝에 줄을 끼워 넣고(본보기 과제 줄의 수식·서식 복사) 묶음 합계 수식에 더함
+        이미 묶음 안에 있으면 그대로, 묶음 합계 밖에 있으면(다른 수식이 안 쓰는 줄일 때만) 지우고 제자리에 다시
+     ③ 목차(과목 목록 = 현금출납 예산과목 칸 고르기 목록) 빈 칸(「-」 줄)에 항목 이름
+     spec = { yr, cats, bud: { sheet, so }, add: [{ key, name, room, kind, labels: { 인건비: '(현안) X 인건비', … } }] } */
+  async function projStruct(u8, spec){
+    const ents = readZip(u8), byName = new Map(ents.map(e => [e.name, e])), rep = { log: [], warn: [], ok: [] };
+    let wb = await textOf(byName.get('xl/workbook.xml')); const wb0 = wb, rels = await textOf(byName.get('xl/_rels/workbook.xml.rels'));
+    const sheetFile = nm => {
+      const m = Array.from(wb.matchAll(/<sheet [^>]*?name="([^"]*)"[^>]*?r:id="([^"]*)"/g)).find(x => unesc(x[1]) === nm); if (!m) return null;
+      const rm = Array.from(rels.matchAll(/<Relationship [^>]*?>/g)).map(x => x[0]).find(x => new RegExp('Id="' + m[2] + '"').test(x)); if (!rm) return null;
+      const t = /Target="([^"]*)"/.exec(rm)[1]; return t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    };
+    const sstX = byName.has('xl/sharedStrings.xml') ? await textOf(byName.get('xl/sharedStrings.xml')) : '';
+    const sst = Array.from(sstX.matchAll(/<si>([\s\S]*?)<\/si>/g)).map(x => Array.from(x[1].replace(/<rPh[\s\S]*?<\/rPh>/g, '').matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)).map(y => unesc(y[1])).join(''));
+    const out = new Map(), N = t => String(t == null ? '' : t).replace(/\s+/g, ''), CATS = spec.cats, ADD = spec.add || [];
+    const cur = async f => out.has(f) ? out.get(f) : await textOf(byName.get(f));
+    const txt = (cs, i) => { const v = val(cs && cs.get(i), sst); return typeof v === 'string' ? v.trim() : ''; };
+    const fOf = c => { const m = c && /<f(?: [^>]*)?>([^<]*)<\/f>/.exec(c.inner); return m ? unesc(m[1]) : ''; };
+    const rowOf = a => +/(\d+)$/.exec(a)[1];
+    const sub = P => P.name + ' 소계', labs = P => CATS.map(c => P.labels[c]);
+    const say = (key, o) => rep.log.push(Object.assign({ key }, o));
+    const inB = new Set(), inS = new Set(), inD = new Set();
+    /* ① 월말결산 */
+    const bf = spec.bud && spec.bud.sheet ? sheetFile(spec.bud.sheet) : null;
+    if (bf && byName.has(bf)) {
+      const bs = parseSheet(await cur(bf)), SO = spec.bud.so, rs = Array.from(bs.rows.keys()).sort((a, b) => a - b), CS = new Map(), idx = new Map(), SH = new Map();
+      rs.forEach(r => { const c = cellsOf(bs.rows.get(r)); CS.set(r, c); const t = N(txt(c, SO)); if (t) (idx.get(t) || idx.set(t, []).get(t)).push(r); c.forEach((x, ci) => { const m = /<f t="shared" ref="[^"]*" si="(\d+)"[^>]*>([^<]*)<\/f>/.exec(x.inner); if (m) SH.set(m[1], { r, ci, f: unesc(m[2]) }); }); });
+      const fx = (r, ci) => { const c = CS.get(r) && CS.get(r).get(ci); if (!c) return ''; const t = fOf(c); if (t) return t; const m = /<f t="shared"[^>]* si="(\d+)"/.exec(c.inner), M = m && SH.get(m[1]); return M ? relShift(M.f, r - M.r, ci - M.ci) : ''; };
+      const empty = r => CS.has(r) && !N(txt(CS.get(r), SO));
+      const slots = rs.filter(r => empty(r) && [1, 2, 3, 4, 5].every(i => empty(r + i)) && Array.from(CS.get(r).keys()).some(ci => fx(r, ci).replace(/\$/g, '') === 'SUM(' + colNm(ci) + (r + 1) + ':' + colNm(ci) + (r + 5) + ')'));
+      let chg = false;
+      for (const P of ADD) {
+        const L = labs(P), hit = L.map(l => idx.get(N(l)) || []);
+        if (hit.every(h => h.length === 1)) {
+          const r0 = Math.min.apply(null, hit.map(h => h[0])) - 1, t0 = txt(CS.get(r0), SO);
+          if (t0 !== sub(P)) {
+            if (N(t0) === N(P.name) || N(t0) === N(sub(P))) { bs.rows.set(r0, writeRow(bs.rows.get(r0), r0, new Map([[SO, { v: sub(P) }]]))); chg = true; say(P.key, { kind: 'fix', to: r0, name: sub(P) }); }
+            else rep.warn.push('월말결산 ' + r0 + '행이 「' + sub(P) + '」이 아님(「' + t0 + '」) — 엑셀에서 확인해 주세요');
+          }
+          inB.add(P.key);
+        } else if (hit.every(h => !h.length)) {
+          const r = slots.shift();
+          if (r == null) { rep.warn.push('월말결산에 빈 과제 칸이 없어 「' + P.name + '」' + eulr(P.name) + ' 넣지 못함(연구과제별 집행현황에도 안 넣음) — 엑셀 월말결산에 빈 과제 칸(6줄)을 만든 뒤 마감 창 「내가 고친 엑셀로 바꾸기」로 골라 주세요'); continue; }
+          bs.rows.set(r, writeRow(bs.rows.get(r), r, new Map([[SO, { v: sub(P) }]])));
+          L.forEach((l, i) => bs.rows.set(r + 1 + i, writeRow(bs.rows.get(r + 1 + i), r + 1 + i, new Map([[SO, { v: l }]]))));
+          chg = true; inB.add(P.key); say(P.key, { kind: 'slot', to: r + '~' + (r + 5) });
+        } else rep.warn.push('월말결산에 「' + P.name + '」 항목 줄이 일부만 있음(연구과제별 집행현황에도 안 넣음) — 엑셀에서 확인해 주세요');
+      }
+      if (chg) out.set(bf, joinSheet(bs));
+    } else if (ADD.length) rep.warn.push('월말결산 시트를 찾지 못함');
+    /* ③ 목차(과목 목록) */
+    { const dn = /<definedName [^>]*name="과목"[^>]*>([^<]*)<\/definedName>/.exec(wb), mm = dn && /^'?(.+?)'?!\$?([A-Z]+)\$?(\d+):\$?[A-Z]+\$?(\d+)$/.exec(unesc(dn[1]));
+      const f = mm ? sheetFile(mm[1].replace(/''/g, "'")) : null;
+      if (f && byName.has(f)) {
+        const ts = parseSheet(await cur(f)), ci = colIdx(mm[2]), r1 = +mm[3], r2 = +mm[4], have = new Set(); let chg = false;
+        for (let r = r1; r <= r2; r++) { const t = N(txt(cellsOf(ts.rows.get(r) || ''), ci)); if (t) have.add(t); }
+        const need = []; ADD.forEach(P => labs(P).forEach(l => { if (!have.has(N(l))) need.push(l); }));
+        for (let r = r1; r <= r2 && need.length; r++) { if (!ts.rows.has(r)) continue; const cs = cellsOf(ts.rows.get(r)); if (txt(cs, ci) || ci < 1 || txt(cs, ci - 1) !== '-') continue; ts.rows.set(r, writeRow(ts.rows.get(r), r, new Map([[ci, { v: need.shift() }]]))); chg = true; }
+        if (chg) out.set(f, joinSheet(ts));
+      } }
+    /* ② 연구과제별 집행현황 (요약 · 세부) */
+    const all = Array.from(wb.matchAll(/<sheet [^>]*?name="([^"]*)"/g)).map(x => unesc(x[1])).filter(n => /과제별/.test(n) && /집행/.test(n));
+    const pick = arr => { const y = arr.filter(n => n.indexOf(String(spec.yr)) >= 0); return y.length ? (y.length === 1 ? y[0] : null) : (arr.length === 1 ? arr[0] : null); };
+    for (const [snm, det] of [[pick(all.filter(n => !/세부/.test(n))), false], [pick(all.filter(n => /세부/.test(n))), true]]) {
+      const file = snm ? sheetFile(snm) : null; if (!file || !byName.has(file) || !ADD.length) continue;
+      const sh = parseSheet(unshare(await cur(file))), shifts = [], tag = det ? '세부' : '요약'; let chg = false;
+      const rowsNow = () => Array.from(sh.rows.keys()).sort((a, b) => a - b), C = r => cellsOf(sh.rows.get(r) || ''), T = (r, i) => txt(C(r), i);
+      let BUD = -1, NOTE = -1;
+      for (const r of rowsNow().slice(0, 12)) C(r).forEach((c, ci) => { const t = N(val(c, sst)); if (BUD < 0 && t === '예산액') BUD = ci; if (NOTE < 0 && t === '비고') NOTE = ci; });
+      if (BUD < 0) { rep.warn.push(snm + ': 「예산액」 머리줄을 찾지 못함'); continue; }
+      const NM = 2, IT = det ? 3 : -1;
+      const locate = P => {
+        const rs = rowsNow(), b0 = rs.find(r => N(T(r, 0)) === N(P.room)); if (!b0) return { err: '「' + P.room + '」 줄을 찾지 못함' };
+        const nx = rs.find(r => r > b0 && T(r, 0)), b1 = nx ? nx - 1 : rs[rs.length - 1];
+        const hd = rs.find(r => r > b0 && r <= b1 && N(T(r, 1)) === N(P.kind)); if (!hd) return { err: '「' + P.room + ' ' + P.kind + '」 묶음 줄을 찾지 못함' };
+        const mem = new Set(); mapF(fOf(C(hd).get(BUD)), (pre, a, b, m) => { if (!pre) { const ra = rowOf(a), rb = b ? rowOf(b) : ra; for (let r = ra; r <= rb; r++) mem.add(r); } return m; });
+        return { rs, b0, b1, hd, mem };
+      };
+      // 지울 줄을 다른 수식이 가리키는지
+      const refsIn = (r0, r1) => { let hit = false; sh.rows.forEach((x, r) => { if (hit || (r >= r0 && r <= r1) || x.indexOf('<f') < 0) return; x.replace(/<f[^>]*>([^<]*)<\/f>/g, (a, f) => { mapF(unesc(f), (pre, p, q, m) => { if (pre && pre !== snm) return m; const ra = rowOf(p), rb = q ? rowOf(q) : ra; if (ra <= r1 && rb >= r0) hit = true; return m; }); return a; }); }); return hit; };
+      // 줄 지우기: 지우는 줄 안의 병합은 없애고 걸친 병합은 줄임
+      const delRows = (R, k) => {
+        const E = R + k; let gone = 0;
+        sh.tail = sh.tail.replace(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"\/>/g, (a, c1, s1, c2, s2) => {
+          let r1 = +s1, r2 = +s2;
+          if (r2 < R || r1 >= E) return a;
+          if (r1 >= R && r2 < E) { gone++; return ''; }
+          if (r1 < R && r2 < E) r2 = R - 1; else if (r1 >= R) r1 = E;
+          if (r1 === r2 && c1 === c2 && !(r1 >= E)) { gone++; return ''; }
+          return '<mergeCell ref="' + c1 + r1 + ':' + c2 + r2 + '"/>';
+        });
+        if (gone) sh.tail = sh.tail.replace(/<mergeCells count="(\d+)"/, (a, n) => '<mergeCells count="' + Math.max(0, +n - gone) + '"');
+        deleteRows(sh, R, k, snm); shifts.push([E, -k]);
+      };
+      for (const P of ADD) {
+        if (!inB.has(P.key)) continue;   // 월말결산에 줄이 없으면 넣어도 #N/A라 넣지 않음
+        let L = locate(P); if (L.err) { rep.warn.push(snm + ': ' + L.err); continue; }
+        const me = r => { const t = N(T(r, NM)); return t === N(sub(P)) || t === N(P.name); };
+        const ex = L.rs.filter(me);
+        if (ex.some(r => L.mem.has(r))) { (det ? inD : inS).add(P.key); continue; }
+        let bad = false;
+        for (const r0 of ex.slice().sort((a, b) => b - a)) {
+          const rs = rowsNow(), nx = rs.find(r => r > r0 && T(r, 0)), e0 = nx ? nx - 1 : rs[rs.length - 1]; let r1 = r0;
+          if (det) rs.forEach(r => { if (r > r0 && r <= e0 && N(T(r, IT)).indexOf(N(P.name)) === 0) r1 = Math.max(r1, r); });
+          if (refsIn(r0, r1)) { bad = true; rep.warn.push(snm + ' ' + r0 + '행 「' + P.name + '」 줄을 다른 수식이 써서 옮기지 못함 — 엑셀에서 확인해 주세요'); break; }
+          delRows(r0, r1 - r0 + 1); chg = true; say(P.key, { kind: 'move', sheet: tag, from: r0 + (r1 > r0 ? '~' + r1 : '') });
+        }
+        if (bad) continue;
+        if (ex.length) L = locate(P);
+        if (L.err) { rep.warn.push(snm + ': ' + L.err); continue; }
+        const proj = Array.from(L.mem).filter(r => /^\(/.test(T(r, NM))).sort((a, b) => a - b);
+        if (!proj.length) { rep.warn.push(snm + ': 「' + P.room + ' ' + P.kind + '」 묶음에 과제가 없어 넣을 자리를 찾지 못함'); continue; }
+        const last = proj[proj.length - 1]; let at = last + 1;
+        if (det) { const nm = N(T(last, NM).replace(/\s*소\s*계\s*$/, '')); L.rs.forEach(r => { if (r > last && r <= L.b1 && N(T(r, IT)).indexOf(nm) === 0) at = Math.max(at, r + 1); }); }
+        const hasM = r => /MATCH\(/.test(fOf(C(r).get(BUD)));
+        const tS = proj.slice().reverse().find(hasM) || L.rs.find(r => /^\(/.test(T(r, NM)) && hasM(r));
+        if (!tS) { rep.warn.push(snm + ': 본보기 과제 줄이 없어 「' + P.name + '」' + eulr(P.name) + ' 넣지 못함'); continue; }
+        const tpl = [{ r: tS, x: sh.rows.get(tS), lab: [NM, sub(P)] }];
+        if (det) {
+          const nm = N(T(tS, NM).replace(/\s*소\s*계\s*$/, '')), its = L.rs.filter(r => r > tS && N(T(r, IT)).indexOf(nm) === 0 && hasM(r));
+          const any = its[0] || L.rs.find(r => /^\(/.test(T(r, IT)) && hasM(r));
+          if (!any) { rep.warn.push(snm + ': 본보기 항목 줄이 없어 「' + P.name + '」' + eulr(P.name) + ' 넣지 못함'); continue; }
+          CATS.forEach(c => { const r = its.find(y => N(T(y, IT)).endsWith(c)) || any; tpl.push({ r, x: sh.rows.get(r), lab: [IT, P.labels[c]] }); });
+        }
+        const k = tpl.length;
+        insertRows(sh, at, k, tpl[0].x, snm); shifts.push([at, k]); chg = true;
+        tpl.forEach((t, i) => {
+          const r = at + i;
+          let x = renumber(t.x, t.r, r).replace(/(<f[^>]*>)([^<]*)(<\/f>)/g, (a, o, f, c) => o + esc(relShift(unesc(f), r - t.r, 0)) + c);
+          x = x.replace(/(<c r="[A-Z]+\d+"(?: s="\d+")?>)(<f>[^<]*<\/f>)<v>[^<]*<\/v>/g, '$1$2');   // 본보기 계산값은 지움(엑셀이 다시 계산)
+          const e = new Map([[t.lab[0], { v: t.lab[1] }]]); [0, 1, NM, IT].forEach(ci => { if (ci >= 0 && ci !== t.lab[0]) e.set(ci, { clear: true }); }); if (NOTE >= 0) e.set(NOTE, { clear: true });
+          sh.rows.set(r, writeRow(x, r, e));
+        });
+        { // 본보기 줄과 같은 병합(예: 세부 소계 줄 C:D)
+          let add = '', n = 0;
+          tpl.forEach((t, i) => { const tr = t.r >= at ? t.r + k : t.r; for (const m of sh.tail.matchAll(/<mergeCell ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"\/>/g)) if (+m[2] === tr && +m[4] === tr) { add += '<mergeCell ref="' + m[1] + (at + i) + ':' + m[3] + (at + i) + '"/>'; n++; } });
+          if (n) sh.tail = sh.tail.replace(/<mergeCells count="(\d+)">/, (a, c) => '<mergeCells count="' + (+c + n) + '">').replace('</mergeCells>', add + '</mergeCells>');
+        }
+        { // 묶음 합계 수식에 새 줄 더하기
+          const hx = sh.rows.get(L.hd), add1 = f => mapF(f, (pre, a, b, m) => {
+            if (pre) return m;
+            const col = x => x.replace(/\$/g, '').replace(/\d+$/, '');
+            if (b && rowOf(b) === last && col(a) === col(b)) return at === last + 1 ? a + ':' + b.replace(/\d+$/, String(at)) : m + ',' + col(b) + at;
+            if (!b && rowOf(a) === last) return m + '+' + col(a) + at;
+            return m;
+          });
+          sh.rows.set(L.hd, hx.replace(/(<f[^>]*>)([^<]*)(<\/f>)/g, (a, o, f, c) => o + esc(add1(unesc(f))) + c));
+        }
+        (det ? inD : inS).add(P.key); say(P.key, { kind: 'add', sheet: tag, to: at + (k > 1 ? '~' + (at + k - 1) : '') });
+      }
+      if (!chg) continue;
+      out.set(file, joinSheet(sh));
+      // 이름(인쇄 영역 등)과 다른 시트에서 이 시트를 가리키는 주소도 옮김
+      wb = wb.replace(/(<definedName [^>]*>)([^<]*)(<\/definedName>)/g, (a, o, t, c) => { let x = unesc(t); if (x.indexOf(snm) < 0) return a; shifts.forEach(([R, k]) => { x = insShift(x, R, k, false, snm); }); return o + esc(x) + c; });
+      for (const e of ents) {
+        if (!/^xl\/worksheets\/sheet\d+\.xml$/.test(e.name) || e.name === file) continue;
+        const t = await cur(e.name); if (t.indexOf(esc(snm)) < 0) continue;
+        const t2 = t.replace(/(<f[^>]*>)([^<]*)(<\/f>)/g, (a, o, f, c) => { let x = unesc(f); if (x.indexOf(snm) < 0) return a; shifts.forEach(([R, k]) => { x = insShift(x, R, k, false, snm); }); return o + esc(x) + c; });
+        if (t2 !== t) out.set(e.name, t2);
+      }
+    }
+    rep.ok = ADD.filter(P => inB.has(P.key) && inS.has(P.key) && inD.has(P.key)).map(P => P.key);
+    if (!out.size && wb === wb0) return { u8, rep };
+    out.set('xl/workbook.xml', wb);
+    const files = [];
+    for (const e of ents) {
+      if (e.name === 'xl/calcChain.xml') continue;
+      if (e.name === '[Content_Types].xml') { files.push(await fileFrom(e.name, (await textOf(e)).replace(/<Override [^>]*calcChain[^>]*\/>/, ''))); continue; }
+      if (e.name === 'xl/_rels/workbook.xml.rels') { files.push(await fileFrom(e.name, rels.replace(/<Relationship [^>]*calcChain[^>]*\/>/, ''))); continue; }
+      if (out.has(e.name)) { files.push(await fileFrom(e.name, out.get(e.name))); continue; }
+      files.push(e);
+    }
+    return { u8: await writeZip(files), rep };
+  }
   /* ───────── 기타소득자 엑셀(월별 시트)에 이어 붙이기 ─────────
      spec.months = [{ ym:'2026-11', items:[{ mgr, t, done, lt, n, r, acct, g, net, x, l, hand }] }] */
   async function appendTax(u8, spec){
@@ -6596,7 +6927,7 @@ const XP = (function(){
     for (const [n, x] of out) files.push(await fileFrom(n, x));
     return { u8: await writeZip(files), rep };
   }
-  return { build, readZip, textOf, appendTax };
+  return { build, readZip, textOf, appendTax, projStruct };
 })();
 
 /* ───────── 원본 엑셀 갱신본 내려받기 (업무마감) ───────── */
@@ -6693,9 +7024,11 @@ async function xpExport(p){
   let rec = await xbGet(p);
   if (!rec || !rec.u8) { toast(FSHORT[p] + ' 원본 엑셀을 골라 주세요 (처음 한 번만)'); const f = await pickXlsx(); if (!f) return { ok: false, msg: FSHORT[p] + ': 원본 엑셀을 고르지 않아 건너뜀' }; rec = { name: f.name, at: new Date().toISOString(), u8: new Uint8Array(await f.arrayBuffer()) }; await xbPut(p, rec); }
   try {
-    const be = await xpBudEdits(rec.u8, fs.bsrc, fs.ov, rec.applied), out = await XP.build(rec.u8, Object.assign({}, fs.spec, { bud: be }, p === 'chul' ? { proj: (() => { try { return xpProjSpec(); } catch(e){ return { err: String(e && e.message || e) }; } })() } : {}));
+    let u8 = rec.u8, PS = null;
+    if (p === 'chul') { const ss = xpStructSpec(); if (ss) { try { PS = await XP.projStruct(u8, ss); u8 = PS.u8; } catch(e){ PS = { rep: { err: String(e && e.message || e) } }; } } }
+    const be = await xpBudEdits(u8, fs.bsrc, fs.ov, rec.applied), out = await XP.build(u8, Object.assign({}, fs.spec, { bud: be }, p === 'chul' ? { proj: (() => { try { return xpProjSpec(); } catch(e){ return { err: String(e && e.message || e) }; } })() } : {}));
     const name = xpName(rec.name), saved = await saveBytes(name, out.u8), R = out.rep;
-    if (saved !== false) { const ap = {}; fs.ov.forEach(o => { if (o.chu && Object.keys(o.chu).length) ap[o.label] = o.chu; }); await xbPut(p, { name, at: new Date().toISOString(), u8: out.u8, ids: fs.ids, chain: (rec.chain || 0) + 1, last: todayS(), applied: ap }); }
+    if (saved !== false) { const ap = {}; fs.ov.forEach(o => { if (o.chu && Object.keys(o.chu).length) ap[o.label] = o.chu; }); await xbPut(p, { name, at: new Date().toISOString(), u8: out.u8, ids: fs.ids, chain: (rec.chain || 0) + 1, last: todayS(), applied: ap }); if (PS && PS.rep && PS.rep.ok && PS.rep.ok.length) await pjnMarkXl(PS.rep.ok); }
     let m = FSHORT[p] + (rec.chain ? '(직전 갱신본 기준)' : '') + ': 이번에 새로 넣은 지출 완료 ' + R.added + '건' + (R.dup ? '(이미 있던 ' + R.dup + '건 제외)' : '') + (R.gy || R.pum ? ' · 결재중 ' + R.gy + '건 · 품의만 ' + R.pum + '건은 ' + R.month + '월 내역 맨 아래(주황 줄 위)에 참고로 적었습니다(합계·월말결산에는 안 들어감)' : '');
     if (R.ins) m += ' (엑셀 칸이 모자라 ' + R.ins + '줄 늘림)';
     if (R.bud.length) m += ' · 월말결산 예산 ' + R.bud.length + '건 반영(당초·추경 칸에 나눠 넣고 총예산은 합계 수식 유지)';
@@ -6703,6 +7036,20 @@ async function xpExport(p){
     if (R.dupFixed && R.dupFixed.length) m += ' · 같은 지출이 두 번 들어 있던 줄을 지웠습니다: ' + R.dupFixed.slice(0, 3).map(x => x.m + '월 ' + (x.label ? x.label + ' ' : '') + fmt(x.amt) + '원 (' + x.rows.join('·') + '행)').join(', ') + (R.dupFixed.length > 3 ? ' 외 ' + (R.dupFixed.length - 3) + '건' : '');
     if (R.dupRows && R.dupRows.length) m +=' · ⚠ 같은 지출이 엑셀에 두 번 들어 있습니다: ' + R.dupRows.slice(0, 3).map(x => x.m + '월 ' + (x.label ? x.label + ' ' : '') + fmt(x.amt) + '원 (' + x.rows.join('·') + '행)').join(', ') + (R.dupRows.length > 3 ? ' 외 ' + (R.dupRows.length - 3) + '건' : '') + ' — 엑셀에서 남는 줄을 지운 뒤, 다음 마감 때 「내가 고친 엑셀로 바꾸기」로 그 파일을 골라 주세요';
     if (be.miss.length || R.warn.length) m += ' · 예산 ' + (be.miss.length + R.warn.length) + '건은 엑셀에서 직접 고치세요';
+    if (PS && PS.rep) {
+      const Q = PS.rep, nmOf = k => { const x = ((ROOT.proj && ROOT.proj.items) || []).find(y => y.key === k); return x ? pjNm(x.name) : k; };
+      if (Q.err) m += ' · ⚠ 새 현안과제를 엑셀에 넣지 못했습니다(' + Q.err + ') — 마감 엑셀에 직접 넣어 주세요';
+      else {
+        Array.from(new Set(Q.log.map(x => x.key))).forEach(k => {
+          const L = Q.log.filter(x => x.key === k), parts = [], slot = L.find(x => x.kind === 'slot'), fix = L.find(x => x.kind === 'fix');
+          if (slot) parts.push('월말결산 빈 과제 칸 ' + slot.to + '행');
+          if (fix) parts.push('월말결산 ' + fix.to + '행 이름을 「' + fix.name + '」' + euro(fix.name) + ' 고침');
+          [['요약', '연구과제별 집행현황 '], ['세부', '세부 ']].forEach(([sh, lb]) => { const a = L.find(x => x.kind === 'add' && x.sheet === sh), mv = L.find(x => x.kind === 'move' && x.sheet === sh); if (a) parts.push(lb + (mv ? mv.from + '행 → ' : '') + a.to + '행' + (mv ? '(현안과제 합계 밖에 있던 줄을 묶음 안으로 옮김)' : '')); });
+          m += ' · 새 현안과제 「' + nmOf(k) + '」 엑셀 반영: ' + parts.join(' · ');
+        });
+        if (Q.warn.length) m += ' · ⚠ ' + Q.warn.join(' · ');
+      }
+    }
     if (R.proj) {
       const P = R.proj, nm = a => a.slice(0, 3).join('·') + (a.length > 3 ? ' 외 ' + (a.length - 3) + '개' : '');
       if (P.err) m += ' · ⚠ 연구과제별 집행현황 시트는 채우지 못했습니다(' + P.err + ') — 이번에는 직접 적어 주세요';
@@ -6741,7 +7088,7 @@ async function xpDlgFill(box){
       : chain ? '직전 갱신본 「' + esc(x.rec.name) + '」(' + esc(x.rec.last || '') + ' 받음) 기준으로 이어 붙입니다 · ' + pick(x.p, '내가 고친 엑셀로 바꾸기')
       : esc(x.rec.name) + ' 기준으로 만듭니다 (받고 나면 그 갱신본이 다음 기준이 됩니다) · ' + pick(x.p, '다른 엑셀로 바꾸기');
     return '<div style="display:flex;gap:6px;align-items:flex-start;margin:6px 0"><input type="checkbox" class="dy-xp-c" data-p="' + x.p + '"' + (x.rec || x.p === PART ? ' checked' : '') + ' aria-label="' + esc(FSHORT[x.p]) + '"><div class="ink2"><b>' + esc(FSHORT[x.p]) + '</b> — ' +
-      (chain ? '이번에 새로 넣을 내역 <b>' + newN(x) + '</b>건' : '입력 내역 ' + x.fs.nAdd + '건') + ' · 결재중 ' + x.fs.nG + '건 · 품의만 ' + x.fs.nP + '건' + (x.fs.ov.some(o => o.val !== Math.round(o.was)) ? ' · 총예산 변경 ' + x.fs.ov.filter(o => o.val !== Math.round(o.was)).length + '건' : '') +
+      (chain ? '이번에 새로 넣을 내역 <b>' + newN(x) + '</b>건' : '입력 내역 ' + x.fs.nAdd + '건') + ' · 결재중 ' + x.fs.nG + '건 · 품의만 ' + x.fs.nP + '건' + (x.fs.ov.some(o => o.val !== Math.round(o.was)) ? ' · 총예산 변경 ' + x.fs.ov.filter(o => o.val !== Math.round(o.was)).length + '건' : '') + (x.p === 'chul' && ((ROOT.proj && ROOT.proj.items) || []).some(y => y.made && !y.xl) ? ' · 새 현안과제 ' + ROOT.proj.items.filter(y => y.made && !y.xl).map(y => esc(pjNm(y.name))).join('·') + ' 넣음' : '') +
       '<div class="muted" style="font-size:12px">' + base + '</div></div></div>';
   }).join('');
   box.querySelectorAll('.dy-xp-f').forEach(inp => inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; if (!f) return; await xbPut(inp.dataset.p, { name: f.name, at: new Date().toISOString(), u8: new Uint8Array(await f.arrayBuffer()) }); xpDlgFill(box); }));
