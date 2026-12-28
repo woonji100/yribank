@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ex-rrn{filter:blur(4px);transition:filter .15s}.ex-rrn:hover,.ex-rrn:focus{filter:none}.ex-t td{vertical-align:top}.ex-iss{color:var(--crit);font-size:12px;min-width:120px}.cell-in.hand{border-color:var(--accent);background:#fff7dc}.ex-cands{max-height:250px;overflow:auto}
 .wk-sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px}.wk-sub .chip{cursor:pointer;font-size:12px}.wk-acts{display:flex;flex-direction:column;gap:6px;min-width:112px}.wk-acts>.btn{width:100%}.wk-sec{display:flex;gap:4px}.wk-sec .btn{flex:1;padding-left:6px;padding-right:6px;color:var(--ink2,#555)}
 </style></head><body>
-<title>통장 가계부 v6.8</title>
+<title>통장 가계부 v6.9</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: 한 장짜리 업무 도구. 상단 요약 띠 → 탭(장부 / 예산표 / 그래프 / 분류 설정). 숫자는 장부처럼 모노 서체로 정렬. */
@@ -451,7 +451,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
 <div class="lock" id="lock">
   <form class="lock-box" id="lock-f" autocomplete="off">
     <h1>통장 가계부</h1>
-    <p class="sub">용인시정연구원 · v6.8</p>
+    <p class="sub">용인시정연구원 · v6.9</p>
     <div class="lock-file" id="lock-file"></div>
     <input class="field" id="lock-pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
     <button class="btn primary" id="lock-go" type="submit">열기</button>
@@ -990,6 +990,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
         <li>「입력」 화면에서 내용과 금액을 쓰고 Enter. 예) <code>10월 우편요금</code> · <code>27130</code></li>
         <li>내용에 월(10월, 시월)을 같이 쓰면 월이 자동으로 잡히고, 예산 항목도 자동으로 찾습니다.</li>
         <li>항목을 못 찾으면 빨간 표시가 뜹니다. 「최근 입력」에서 「수정」을 누르고 항목을 고르세요.</li>
+        <li><b>예금이자처럼 예산과목이 없는 돈</b>: 작업창에 통장 적요 그대로 넣으면 됩니다. <code>12월 예금이자</code> → 수입(671-01 예금 이자수익), 같이 빠지는 <code>결산법인세</code>·<code>결산지방세</code>와 나중에 내보내는 <code>예금이자 세입조치</code> → 「예산 밖 · …」 항목으로 자동으로 잡힙니다. 예산 밖 항목은 통장 잔액에만 들어가고 집행액·미분류에는 안 들어가며, 엑셀 현금출납부에는 지난해처럼 예산과목 빈칸으로 들어갑니다. 결산 자료에서 이자와 세금이 짝지어지도록 세 줄은 지출일자를 같게 넣으세요. 다른 예산 밖 출금은 예산항목에서 「예산 밖 · 기타 출금」을 고르세요.</li>
         <li>출연금 통장은 <b>엑셀에서 불러온 달까지 이미 들어 있습니다</b>(화면 맨 위 제목 아래에 몇 월까지인지 나옵니다). 그다음 달분부터 입력하세요. 같은 달을 또 넣으면 두 번 잡힙니다.</li>
       </ul>
 
@@ -1350,6 +1351,11 @@ const SE_RAW = [
 const SE_BASE = SE_RAW.map(([label, dae, jung, kw]) => ({ label, dae, jung, bud: 0, s9: 0, kw: norm(kw), gubun: '지출', custom: false, bm: null }));
 const SE_ALIAS = [['갑근세','근로소득세 예수금'],['근로소득','근로소득세 예수금'],['소득세','근로소득세 예수금'],['사업소득','사업소득세 예수금'],['기타소득','기타소득세 예수금'],['주민세','지방소득세 예수금'],['지방세','지방소득세 예수금'],['연금','국민연금 예수금'],['건보','건강보험 예수금'],['요양','노인장기요양 예수금'],['부가세','부가가치세 예수금'],['계약보증','보증금 예수금'],['조합비','공제회비·조합비 예수금'],['노조','공제회비·조합비 예수금']];
 let BASE = CHUL_BASE, INCOME = CHUL_INCOME, PART = 'chul';
+/* v6.9: 예산 밖 출금 — 예금이자에서 떼는 결산법인세·결산지방세, 이자·잡수입 세입조치처럼 예산과목이 없는 통장 출금.
+   집행액·미분류에 넣지 않고 통장 잔액에만 들어감. 업무 마감 엑셀 현금출납부에는 지난해처럼 예산과목 빈칸으로 들어감. */
+const NB_ITEMS = [['예산 밖 · 결산법인세', ['결산법인세', '이자법인세']], ['예산 밖 · 결산지방세', ['결산지방세', '이자지방세', '결산주민세']], ['예산 밖 · 세입조치', ['세입조치', '이자세입조치', '예금이자세입조치']], ['예산 밖 · 기타 출금', []]].map(([label, kws]) => ({ label, dae: '예산 밖', jung: '예산 밖', bud: 0, s9: 0, gubun: '예산밖', kws: kws.map(norm), custom: false }));
+const isNB = l => NB_ITEMS.some(it => it.label === l);
+const nbList = () => PART === 'se' ? [] : NB_ITEMS;
 const gb = (e, r) => PART === 'se' ? (e.dir === 'in' ? '입금' : '출금') : r.gubun;
 const isIn = (e, r) => PART === 'se' ? e.dir === 'in' : r.gubun === '수입';
 function isDepo(l){ return /정기예금/.test(l || ''); }
@@ -1365,9 +1371,11 @@ function buildCtx(){
   const info = new Map();
   items.forEach(it => info.set(it.label, it));
   INCOME.forEach(it => info.set(it.label, it));
+  nbList().forEach(it => info.set(it.label, it));
   const builtin = [];
   items.forEach(it => builtin.push({ kw: it.kw, label: it.label }));
   INCOME.forEach(it => it.kws.forEach(k => builtin.push({ kw: k, label: it.label })));
+  nbList().forEach(it => it.kws.forEach(k => builtin.push({ kw: k, label: it.label })));
   builtin.sort((a, b) => a.kw.length - b.kw.length);
   [['통신비', '201-02 전화 통신요금'], ['전화요금', '201-02 전화 통신요금'], ['전화비', '201-02 전화 통신요금'], ['우편료', '201-02 우편요금'], ['우편비', '201-02 우편요금']].forEach(([k, l]) => { if (info.has(l)) builtin.push({ kw: norm(k), label: l, alias: true }); });
   builtin.sort((a, b) => a.kw.length - b.kw.length);
@@ -1527,7 +1535,7 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.8', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.9', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
@@ -2043,7 +2051,7 @@ const Z13 = () => new Array(13).fill(0);
 let agg = null;
 function computeAgg(){
   BM = budMap();
-  const inp = new Map(), inpMm = new Map(); let unc = 0, uncN = 0, inc = 0, exp = 0, dep = 0;
+  const inp = new Map(), inpMm = new Map(); let unc = 0, uncN = 0, inc = 0, exp = 0, dep = 0, nb = 0;
   const rows = S.entries.map(e => ({ e, r: resolveText(e.t || '', e.ov) }));
   if (PART === 'se') { BM = {}; rows.forEach(({ e, r }) => { if (e.dir === 'in' && r.label !== '미분류') { const y = entryYear(e); const mp = BM[y] || (BM[y] = new Map()); mp.set(r.label, (mp.get(r.label) || 0) + (Number(e.a) || 0)); } }); }
   rows.forEach(({ e, r }) => {
@@ -2052,6 +2060,7 @@ function computeAgg(){
     if (PART === 'se' && e.dir === 'in') { if (r.label === '미분류') { unc += a; uncN++; } else inc += a; return; }
     if (r.label === '미분류') { unc += a; uncN++; }
     else if (r.gubun === '수입') inc += a;
+    else if (r.gubun === '예산밖') nb += a;
     else if (isDepo(r.label)) dep += a;
     else { exp += a; inp.set(r.label, (inp.get(r.label) || 0) + a); let mm = inpMm.get(r.label); if (!mm) { mm = Z13(); inpMm.set(r.label, mm); } mm[m] += a; }
   });
@@ -2074,7 +2083,7 @@ function computeAgg(){
   }
   const tot = { bud: 0, s9: 0, inp: 0, mm: Z13() };
   dae.forEach(d => { tot.bud += d.bud; tot.s9 += d.s9; tot.inp += d.inp; for (let k = 0; k < 13; k++) tot.mm[k] += d.mm[k]; });
-  agg = { rows, dae, tot, unc, uncN, inc, exp, dep, inp, leaf };
+  agg = { rows, dae, tot, unc, uncN, inc, exp, dep, nb, inp, leaf };
 }
 const spent = n => n.s9 + n.inp;
 
@@ -2143,7 +2152,7 @@ function fillFilterSelects(){
   const m = $('#f-m'); if (m.options.length < 2) for (let i = 1; i <= 12; i++) m.add(new Option(i + '월', i));
   if (!$('#f-m').querySelector('option[value="0"]')) $('#f-m').add(new Option('월 미지정', '0'));
   const ds = $('#f-d'), cur = ds.value;
-  ds.innerHTML = '<option value="">대분류 전체</option>' + Array.from(agg.dae.values()).filter(d => !d.empty).map(d => d.name).concat(['수입']).map(d => '<option>' + esc(d) + '</option>').join('');
+  ds.innerHTML = '<option value="">대분류 전체</option>' + Array.from(agg.dae.values()).filter(d => !d.empty).map(d => d.name).concat(PART === 'se' ? ['수입'] : ['수입', '예산 밖']).map(d => '<option>' + esc(d) + '</option>').join('');
   ds.value = cur;
   fillJung();
 }
@@ -2169,7 +2178,7 @@ function fillLists(){
 const SLP = { inp: null, list: [], idx: -1, done: null, src: null, srcFor: null, wide: false };   // done: 방금 고른 칸과 값, src: 이 칸의 목록(열려 있는 동안 재사용)
 const slKey = s => String(s == null ? '' : s).toLowerCase().replace(/[\s\u00a0\u3000()（）\[\]{}·ㆍ.,_\-]+/g, '');
 const isSl = t => !!(t && t.tagName === 'INPUT' && t.dataset && (t.dataset.sl === 'so' || t.dataset.sl === 'xf'));
-function slAll(){ return ctx ? ctx.items.map(i => i.label).concat(INCOME.map(i => i.label)) : []; }
+function slAll(){ return ctx ? ctx.items.map(i => i.label).concat(INCOME.map(i => i.label), nbList().map(i => i.label)) : []; }
 function slSrc(inp){
   if (inp.dataset.sl === 'xf') {   // 예산 이전: 고른 통장의 항목, 오른쪽에 옮길 수 있는 잔액(예산 − 집행)
     try { return Array.from(xfItems(XF.p).values()).map(x => ({ v: x.label, p: [x.dae, x.jung].filter(Boolean).join(' › '), r: '잔액 ' + fmt(x.bud - x.sp) })); } catch(e){ return []; }
@@ -2284,10 +2293,10 @@ function ledgerRows(){
 function renderLedger(){
   fillFilterSelects();
   const rows = ledgerRows();
-  let exp = 0, inc = 0, unc = 0, uncN = 0;
-  rows.forEach(({ e, r }) => { const a = Number(e.a) || 0; if (r.label === '미분류') { unc += a; uncN++; } else if (isIn(e, r)) inc += a; else exp += a; });
+  let exp = 0, inc = 0, unc = 0, uncN = 0, nb = 0;
+  rows.forEach(({ e, r }) => { const a = Number(e.a) || 0; if (r.label === '미분류') { unc += a; uncN++; } else if (isIn(e, r)) inc += a; else if (r.gubun === '예산밖') nb += a; else exp += a; });
   $('#l-tot').innerHTML = '<span><b>' + fmt(rows.length) + '</b>건' + (rows.length !== S.entries.length ? ' / 전체 ' + fmt(S.entries.length) + '건' : '') + '</span>' +
-    '<span>지출 <b>' + fmt(exp) + '</b>원</span>' + (inc ? '<span>수입 <b>' + fmt(inc) + '</b>원</span>' : '') +
+    '<span>지출 <b>' + fmt(exp) + '</b>원</span>' + (inc ? '<span>수입 <b>' + fmt(inc) + '</b>원</span>' : '') + (nb ? '<span>예산 밖 <b>' + fmt(nb) + '</b>원</span>' : '') +
     (uncN ? '<span class="neg">미분류 <b>' + uncN + '</b>건 ' + fmt(unc) + '원</span>' : '');
   $$('#p-ledger th.s').forEach(th => { th.querySelector('.ar').textContent = th.dataset.k === SORT.k ? (SORT.dir > 0 ? ' ▲' : ' ▼') : ''; });
   const body = $('#l-body');
@@ -2310,7 +2319,7 @@ function renderLedger(){
     const arm = delArm === e.id;
     return '<tr data-id="' + esc(e.id) + '"><td class="muted" style="white-space:nowrap">' + esc(dateStr(e.ts)) + '</td>' +
       '<td style="white-space:nowrap">' + entryYear(e) + '년 ' + (e.m ? e.m + '월' : '<span class="muted">월 –</span>') + '</td>' +
-      '<td>' + (PART === 'se' ? (e.dir === 'in' ? '<span class="chip b">입금</span>' : '출금') : r.gubun === '수입' ? '<span class="chip b">수입</span>' : unc ? '' : '지출') + '</td>' +
+      '<td>' + (PART === 'se' ? (e.dir === 'in' ? '<span class="chip b">입금</span>' : '출금') : r.gubun === '수입' ? '<span class="chip b">수입</span>' : r.gubun === '예산밖' ? '<span class="chip" title="예산과목 없는 통장 출금 — 집행액에 안 들어감">예산 밖</span>' : unc ? '' : '지출') + '</td>' +
       '<td>' + esc(r.dae) + '</td><td>' + esc(r.jung) + '</td>' +
       '<td>' + (unc ? '<span class="chip c">⚠ 미분류</span>' : esc(r.label) + (r.via === 'ov' ? ' <span class="chip">직접 지정</span>' : '')) + '</td>' +
       '<td class="t">' + esc(e.t) + (e.pay === 'card' ? ' <span class="chip cd">법인카드' + (e.card ? ' ' + esc(e.card) : '') + '</span>' : '') + (e.d ? '<span class="sub2">' + esc(e.d) + '</span>' : '') + '</td>' +
@@ -2347,7 +2356,7 @@ function renderPreview(){
   if (PART !== 'se' && CUT && m && f.y === BASEY && m <= CUT) h += '<span class="chip w">⚠ ' + f.y + '년 1~' + CUT + '월은 원본 장부(엑셀)에 이미 들어 있어 이중으로 잡힙니다</span>';
   if (r.label === '미분류') h += '<span class="chip c">⚠ 미분류</span><span class="muted">입력창 아래 제안을 누르거나 소분류를 직접 고르세요</span>';
   else {
-    h += '<span class="path">' + (r.gubun === '수입' ? '<b>수입</b>' : esc(r.dae) + ' › ' + esc(r.jung)) + ' › <b>' + esc(r.label) + '</b></span>';
+    h += r.gubun === '예산밖' ? '<span class="path"><b>' + esc(r.label) + '</b></span><span class="muted">예산과목 없는 출금 — 집행액에 안 들어가고 통장 잔액에만 들어갑니다</span>' : '<span class="path">' + (r.gubun === '수입' ? '<b>수입</b>' : esc(r.dae) + ' › ' + esc(r.jung)) + ' › <b>' + esc(r.label) + '</b></span>';
     if (pick) h += '<span class="chip">직접 지정</span>';
     else if (!ep.hist && r.via === 'fuzzy') h += '<span class="chip">이름으로 자동 인식</span>';
     else if (!ep.hist && r.via === 'proj') h += '<span class="chip">과제 + 유형(' + esc(r.kw) + ')으로 인식</span>';
@@ -2387,6 +2396,7 @@ async function submitEntry(){
   if (r.label === '미분류') toast('저장했지만 예산 항목을 못 찾았습니다. 아래 최근 입력에서 「수정」을 눌러 골라 주세요');
   else if (PART === 'se') toast((dirV === 'in' ? '입금(예수) ' : '출금(납부) ') + r.label + ' · ' + fmt(f.a) + '원 저장');
   else if (lf && r.gubun !== '수입') toast(f.y + '년 ' + (m ? m + '월 ' : '') + r.label + ' · ' + fmt(f.a) + '원 저장 — 집행합계 ' + fmt(before + f.a) + '원 / 예산 ' + (lf.bud ? fmt(lf.bud) : '없음') + '원');
+  else if (r.gubun === '예산밖') toast('예산 밖 출금으로 저장했습니다 — 통장 잔액에만 들어가고 집행액에는 안 들어갑니다');
   else toast('수입으로 저장했습니다');
 }
 async function submitBulk(){
@@ -2958,7 +2968,7 @@ function renderTester(){
   if (!norm(t)) { out.innerHTML = '<span class="muted">적요를 입력해 보세요.</span>'; return; }
   const m = monthOf(t), r = resolveText(t, '');
   out.innerHTML = (m ? '<span class="chip b">' + m + '월</span>' : '<span class="chip">월 없음</span>') +
-    (r.label === '미분류' ? '<span class="chip c">⚠ 미분류</span>' : '<span>' + (r.gubun === '수입' ? '수입' : esc(r.dae) + ' › ' + esc(r.jung)) + ' › <b>' + esc(r.label) + '</b></span><span class="chip">' + (r.via === 'custom' ? '내 키워드' : r.via === 'fuzzy' ? '이름 일치(추정)' : r.via === 'proj' ? '과제+유형 인식' : r.via === 'learned' ? '원본 장부 학습' : '기본 키워드') + ' “' + esc(r.kw) + '”</span>');
+    (r.label === '미분류' ? '<span class="chip c">⚠ 미분류</span>' : '<span>' + (r.gubun === '수입' ? '수입' : r.gubun === '예산밖' ? '예산 밖(집행 아님)' : esc(r.dae) + ' › ' + esc(r.jung)) + ' › <b>' + esc(r.label) + '</b></span><span class="chip">' + (r.via === 'custom' ? '내 키워드' : r.via === 'fuzzy' ? '이름 일치(추정)' : r.via === 'proj' ? '과제+유형 인식' : r.via === 'learned' ? '원본 장부 학습' : '기본 키워드') + ' “' + esc(r.kw) + '”</span>');
 }
 function renderRules(){
   const el = $('#r-list');
@@ -2971,6 +2981,7 @@ function renderTable(){
   const q = norm($('#s-q').value), rows = [];
   ctx.items.forEach(i => rows.push([i.kw, i.dae, i.jung, i.label, budFor(i)]));
   INCOME.forEach(i => rows.push([i.kws.join(' / '), '수입', '수입', i.label, 0]));
+  nbList().forEach(i => { if (i.kws.length) rows.push([i.kws.join(' / '), '예산 밖', '예산 밖', i.label, 0]); });
   const f = q ? rows.filter(r => norm(r.join('')).indexOf(q) >= 0) : rows;
   $('#s-info').textContent = f.length + '개';
   $('#s-body').innerHTML = f.slice(0, 500).map(r => '<tr><td class="muted">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td class="num">' + (r[4] ? fmt(r[4]) : '–') + '</td></tr>').join('') + (f.length > 500 ? '<tr><td colspan="5" class="muted">500개까지 표시합니다. 검색으로 좁혀 보세요.</td></tr>' : '');
@@ -3059,9 +3070,10 @@ function suggest(text){
   hs.slice(0, 3).forEach(([sc, h]) => { add(h.label, 'hist', { m: h.m, a: h.a, exact: sc === 3, text: h.text, learned: !!h.learned }); if (sc === 3 && !auto) auto = h; });
   if (!auto && k.length >= 3 && hs.length && hs.every(x => x[1].label === hs[0][1].label)) auto = Object.assign({ soft: true }, hs[0][1]);
   const c = classify(text); if (c) add(c.label, 'kw');
+  if (auto && auto.soft && c && !c.learned && c.label !== auto.label) { const gi = l => (ctx.info.get(l) || {}).gubun || ''; if (/수입|예산밖/.test(gi(c.label) + ' ' + gi(auto.label))) auto = null; }
   const pj = projectOf(text); if (pj) ['회의비', '여비', '수용비', '인건비', '조사비'].forEach(t => { if (pj.p.by[t]) add(pj.p.by[t], 'name'); });
   const kb = bigrams(k), cand = [];
-  ctx.items.concat(INCOME).forEach(it => {
+  ctx.items.concat(INCOME, nbList()).forEach(it => {
     const nm = norm(String(it.label).replace(/^\d{3}-\d{1,2}\s+/, ''));
     let sc = nm.indexOf(k) >= 0 ? 1 : 0;
     if (!sc && kb.size) { const nb = bigrams(nm); let n = 0; kb.forEach(g => { if (nb.has(g)) n++; }); sc = n / kb.size * 0.9; }
@@ -3072,7 +3084,7 @@ function suggest(text){
   return { list: out.slice(0, 7), auto };
 }
 let sugList = [], sugIdx = -1;
-function sugPath(label){ const it = ctx.info.get(label); return it ? (it.gubun === '수입' ? '수입' : it.dae + ' › ' + it.jung) : ''; }
+function sugPath(label){ const it = ctx.info.get(label); return it ? (it.gubun === '수입' ? '수입' : it.gubun === '예산밖' ? '예산 밖 · 집행 아님' : it.dae + ' › ' + it.jung) : ''; }
 function renderSug(){
   const box = $('#sug'), inp = $('#in-t');
   const txt = inp.value;
@@ -3096,7 +3108,7 @@ function chooseSug(i){
   renderPreview(); $('#in-a').focus(); $('#in-a').select();
 }
 function effectHtml(label, amount){
-  const it = ctx.info.get(label); if (!it || it.gubun === '수입') return '';
+  const it = ctx.info.get(label); if (!it || it.gubun === '수입' || it.gubun === '예산밖') return '';
   if (PART === 'se') {
     const lf0 = agg && agg.leaf.get(label), inn = lf0 ? lf0.bud : 0, out0 = lf0 ? lf0.inp : 0, isI = $('#in-dir').value === 'in', am = amount || 0;
     const i2 = inn + (isI ? am : 0), o2 = out0 + (isI ? 0 : am);
@@ -4369,7 +4381,7 @@ function gsFlow(p, y){
     S.allE.filter(x => (x.p || 'chul') === p && !x.st).map(entMon).forEach(e => {   // 지출 완료한 것 (S.entries와 같음)
       if (entryYear(e) !== y) return;
       const r = resolveText(e.t || '', e.ov), a = Number(e.a) || 0, ds = /^\d{4}-\d{2}-\d{2}$/.test(e.d || '') ? e.d : gsYmd(y, Number(e.m) || 1, 1), inc = r.gubun === '수입';
-      out.push({ k: p + 'e' + e.id, d: ds, inn: inc ? a : 0, out: inc ? 0 : a, label: r.label === '미분류' ? '' : r.label, text: String(e.t || '').trim() });
+      out.push({ k: p + 'e' + e.id, d: ds, inn: inc ? a : 0, out: inc ? 0 : a, label: r.label === '미분류' || r.gubun === '예산밖' ? '' : r.label, text: String(e.t || '').trim() });
     });
     return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   });
@@ -4474,7 +4486,7 @@ function gsNotes(o){
   return n;
 }
 function gsBuild(){
-  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.8', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
+  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
   FUND3.forEach(p => {
     const info = withFund(p, () => ({ has: DATA.master.length > 0, by: Number(BASEY), cut: Number(CUT) || 0, file: (DATA.src && DATA.src.file) || '' }));
     if (!info.has) return;
@@ -7782,7 +7794,7 @@ async function xbGet(p){ try { const d = await idbOpen(); return await new Promi
 function xpFundSpec(p){
   return withFund(p, () => {
     const sc = DATA.src && DATA.src.cash; if (!sc || !sc.map || !DATA.master.length) return null;
-    const BY = DATA.baseYear || 2026, lo = DATA.src.labelOrig || {}, lab = l => (!l || l === '미분류') ? '' : (lo[l] || l);
+    const BY = DATA.baseYear || 2026, lo = DATA.src.labelOrig || {}, lab = l => (!l || l === '미분류' || isNB(l)) ? '' : (lo[l] || l);
     const adds = S.entries.filter(e => entryYear(e) === BY).map(e => {
       const r = resolveText(e.t || '', e.ov), a = Number(e.a) || 0, inc = isIn(e, r), dd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || ''), dep = !inc && a < 0 && sc.map.inn >= 0 && isDepo(r.label);
       const m = dd ? +dd[2] : Number(e.m) || 0; if (!m || !a) return null;
@@ -8672,7 +8684,7 @@ function exportLedger(fname){
   const yr = YR, se = PART === 'se';
   const ents = agg.rows.filter(({ e }) => entryYear(e) === yr).map(({ e, r }) => {
     const inc = isIn(e, r), a = Number(e.a) || 0, dd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e.d || ''), dep = !inc && a < 0 && isDepo(r.label);
-    return { m: Number(e.m) || (dd ? +dd[2] : 0), d: dd ? +dd[3] : 0, date: e.d || '', text: e.t, label: r.label === '미분류' ? '' : r.label, inn: inc ? a : dep ? -a : 0, out: inc || dep ? 0 : a, memo: e.memo || '', ts: e.gyTs || e.ts || 0, dir: e.dir, card: e.pay === 'card', ca: e.cardAmts };
+    return { m: Number(e.m) || (dd ? +dd[2] : 0), d: dd ? +dd[3] : 0, date: e.d || '', text: e.t, label: r.label === '미분류' || r.gubun === '예산밖' ? '' : r.label, inn: inc ? a : dep ? -a : 0, out: inc || dep ? 0 : a, memo: e.memo || '', ts: e.gyTs || e.ts || 0, dir: e.dir, card: e.pay === 'card', ca: e.cardAmts };
   }).sort((x, y) => (x.m || 13) - (y.m || 13) || x.ts - y.ts);
   const src = !se && DATA.src && DATA.src.cash, withBase = !se && yr === BASEY;
   const sheets = [];
@@ -8702,7 +8714,7 @@ function exportLedger(fname){
       b.rows.push({ cells: row, ent: x }); b.inn += x.inn; b.out += x.out;
     });
     const work = S.work.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    const wrow = e => { const row = Array(W).fill(''), lb = wkLabel(e), a = Number(e.a) || 0; if (M.label >= 0) row[M.label] = lo[lb] || lb; if (M.text >= 0) row[M.text] = e.t; if (M.out >= 0 && a) row[M.out] = N(a); if (e.pay === 'card') { row[cc] = '법카'; const ps = (e.cardAmts || []).filter(x => x !== 0); if (ps.length) row[cp] = ps.join('+'); } return row; };
+    const wrow = e => { const row = Array(W).fill(''), lb = wkLabel(e), a = Number(e.a) || 0; if (M.label >= 0) row[M.label] = isNB(lb) ? '' : lo[lb] || lb; if (M.text >= 0) row[M.text] = e.t; if (M.out >= 0 && a) row[M.out] = N(a); if (e.pay === 'card') { row[cc] = '법카'; const ps = (e.cardAmts || []).filter(x => x !== 0); if (ps.length) row[cp] = ps.join('+'); } return row; };
     const blank = () => Array(W).fill('');
     let cin = 0, cout = 0, first = true;
     Array.from(blocks.keys()).sort((a, b) => a - b).forEach(m => {
