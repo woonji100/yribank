@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ex-rrn{filter:blur(4px);transition:filter .15s}.ex-rrn:hover,.ex-rrn:focus{filter:none}.ex-t td{vertical-align:top}.ex-iss{color:var(--crit);font-size:12px;min-width:120px}.cell-in.hand{border-color:var(--accent);background:#fff7dc}.ex-cands{max-height:250px;overflow:auto}
 .wk-sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px}.wk-sub .chip{cursor:pointer;font-size:12px}.wk-acts{display:flex;flex-direction:column;gap:6px;min-width:112px}.wk-acts>.btn{width:100%}.wk-sec{display:flex;gap:4px}.wk-sec .btn{flex:1;padding-left:6px;padding-right:6px;color:var(--ink2,#555)}
 </style></head><body>
-<title>통장 가계부 v6.9.2</title>
+<title>통장 가계부 v6.9.3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: 한 장짜리 업무 도구. 상단 요약 띠 → 탭(장부 / 예산표 / 그래프 / 분류 설정). 숫자는 장부처럼 모노 서체로 정렬. */
@@ -451,7 +451,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
 <div class="lock" id="lock">
   <form class="lock-box" id="lock-f" autocomplete="off">
     <h1>통장 가계부</h1>
-    <p class="sub">용인시정연구원 · v6.9.2</p>
+    <p class="sub">용인시정연구원 · v6.9.3</p>
     <div class="lock-file" id="lock-file"></div>
     <input class="field" id="lock-pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
     <button class="btn primary" id="lock-go" type="submit">열기</button>
@@ -1536,7 +1536,7 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.2', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.3', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
@@ -4487,7 +4487,7 @@ function gsNotes(o){
   return n;
 }
 function gsBuild(){
-  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.2', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
+  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.3', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
   FUND3.forEach(p => {
     const info = withFund(p, () => ({ has: DATA.master.length > 0, by: Number(BASEY), cut: Number(CUT) || 0, file: (DATA.src && DATA.src.file) || '' }));
     if (!info.has) return;
@@ -5060,7 +5060,7 @@ function renderProj(){
       '<div class="muted" style="margin-top:-10px;padding-left:18px;font-size:13px">' + t.n + '개 과제</div>' +
       '<div class="fbar"><b style="width:' + wd(r) + '"></b></div>' +
       '<div class="fc-rows"><div><span>예산</span><b>' + fmt(t.bud) + '</b></div><div><span>집행</span><b>' + fmt(t.sp) + '</b></div><div class="em"><span>잔액</span><b class="' + (t.bud - t.sp < 0 ? 'neg' : '') + '">' + fmt(t.bud - t.sp) + '</b></div></div>' +
-      (hot ? '<span class="hotchip" style="align-self:flex-start;font-size:12.5px">거의 다 쓴 과제 ' + hot + '개</span>' : '<span class="muted" style="font-size:12.5px">거의 다 쓴 과제 없음</span>') +
+      (VIEW ? '' : hot ? '<span class="hotchip" style="align-self:flex-start;font-size:12.5px">거의 다 쓴 과제 ' + hot + '개</span>' : '<span class="muted" style="font-size:12.5px">거의 다 쓴 과제 없음</span>') +
       (!VIEW && t.pend ? '<div class="fc-extra">진행중 ' + fmt(t.pend) + '</div>' : '') +
       '<div class="fc-acts"><button class="btn' + (on ? ' primary' : '') + '" data-pjsel="' + esc(rm) + '" aria-pressed="' + on + '">' + (on ? '세부내역 보는 중' : '세부내역 보기') + SVG_DOWN + '</button></div></article>';
   });
@@ -5172,7 +5172,7 @@ function renderRp(){
       '<div class="muted" style="margin-top:-10px;padding-left:18px;font-size:13px">연구책임자 ' + g.ppl.length + '명 · 과제 ' + t.n + '개</div>' +
       '<div class="fbar"><b style="width:' + wd(r) + '"></b></div>' +
       '<div class="fc-rows"><div><span>예산</span><b>' + fmt(t.bud) + '</b></div><div><span>집행</span><b>' + fmt(t.sp) + '</b></div><div class="em"><span>잔액</span><b class="' + (t.bud - t.sp < 0 ? 'neg' : '') + '">' + fmt(t.bud - t.sp) + '</b></div></div>' +
-      (hot ? '<span class="hotchip" style="align-self:flex-start;font-size:12.5px">거의 다 쓴 과제 ' + hot + '개</span>' : '<span class="muted" style="font-size:12.5px">거의 다 쓴 과제 없음</span>') +
+      (VIEW ? '' : hot ? '<span class="hotchip" style="align-self:flex-start;font-size:12.5px">거의 다 쓴 과제 ' + hot + '개</span>' : '<span class="muted" style="font-size:12.5px">거의 다 쓴 과제 없음</span>') +
       (!VIEW && t.pend ? '<div class="fc-extra">진행중 ' + fmt(t.pend) + '</div>' : '') +
       '<div class="fc-acts"><button class="btn' + (on ? ' primary' : '') + '" data-rpsel="' + esc(g.rm) + '" aria-pressed="' + on + '">' + (on ? '책임자별 보는 중' : '책임자별 보기') + SVG_DOWN + '</button></div></article>';
   });
@@ -5182,7 +5182,7 @@ function renderRp(){
   h += '<section class="card box" style="--fc:' + PJRC[G.ci % PJRC.length] + ';margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px"><h2 class="sec-h" style="font-size:19px;display:flex;align-items:center;gap:8px;margin:0"><span class="dot" style="width:12px;height:12px"></span>' + esc(G.rm) + ' 연구책임자</h2>' + (G.ppl.length > 1 ? '<button class="btn sm" data-rpall="' + (allOpen ? '0' : '1') + '">' + (allOpen ? '모두 접기' : '모두 펼치기') + '</button>' : '') + '</div>';
   G.ppl.forEach(e => {
     const ok = G.rm + '|' + e.nm, op = RP.open.has(ok), t = e.t, r = t.bud ? t.sp / t.bud : 0, hot = isHot(t.sp, t.bud), nh = e.l.filter(x => isHot(x.sp, x.bud)).length;
-    h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-rpn="' + esc(ok) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + SVG_CHEV_C + '<b>' + esc(e.nm) + '</b><span class="muted" style="font-size:13.5px">' + t.n + '개 과제' + (e.l.some(r => pjDone(r.x)) ? ' · 완료 ' + e.l.filter(r => pjDone(r.x)).length : '') + (e.other ? ' · 다른 실 과제 ' + e.other + '개 더' : '') + '</span>' + (nh ? '<span class="hotchip" style="font-size:12px;padding:2px 8px">거의 다 쓴 과제 ' + nh + '개</span>' : '') + '</span>' +
+    h += '<div class="kgrp' + (op ? ' open' : '') + '"><button type="button" data-rpn="' + esc(ok) + '" aria-expanded="' + op + '"><span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + SVG_CHEV_C + '<b>' + esc(e.nm) + '</b><span class="muted" style="font-size:13.5px">' + t.n + '개 과제' + (e.l.some(r => pjDone(r.x)) ? ' · 완료 ' + e.l.filter(r => pjDone(r.x)).length : '') + (e.other ? ' · 다른 실 과제 ' + e.other + '개 더' : '') + '</span>' + (nh && !VIEW ? '<span class="hotchip" style="font-size:12px;padding:2px 8px">거의 다 쓴 과제 ' + nh + '개</span>' : '') + '</span>' +
       '<span class="ks"><span>예산 <b>' + fmt(t.bud) + '</b></span><span>집행 <b>' + fmt(t.sp) + '</b></span><span>잔액 <b class="' + (t.bud - t.sp < 0 ? 'neg' : '') + '">' + fmt(t.bud - t.sp) + '</b></span>' + (!VIEW && t.pend ? '<span>진행중 <b>' + fmt(t.pend) + '</b></span>' : '') +
       '<span class="kbar"><span class="fbar' + (hot ? ' hot' : '') + '" style="height:8px;flex:1"><b style="width:' + wd(r) + '"></b></span><b class="' + (hot ? 'hotx' : '') + '">' + pcs(r) + '</b></span></span></button>';
     if (op) {
@@ -5924,7 +5924,7 @@ function nbShort(){ return Math.max(0, -extNet()); }
 function bankSub(dp, g, nt){
   const a = []; if (dp && dp.amt > 0) a.push('예금 ' + fmt(dp.amt)); if (g > 0) a.push('채울 예산 ' + fmt(g));
   let t = a.length ? '(' + a.join(' · ') + ' 별도)' : ''; if (g < 0) t += (t ? ' ' : '') + '(예산 밖 돈 ' + fmt(-g) + ' 포함)';
-  if (nt > 0) t += (t ? ' ' : '') + '(세금 등으로 나간 돈 ' + fmt(nt) + ')';
+  if (nt > 0 && !VIEW) t += (t ? ' ' : '') + '(세금 등으로 나간 돈 ' + fmt(nt) + ')';
   return t;
 }
 function depoTxt(dp, short){ return dp ? '정기예금 ' + fmt(dp.amt) + ' 별도' + (short ? '' : ' (' + dp.at.join('·') + ' 예치)') : ''; }
