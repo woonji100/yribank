@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ex-rrn{filter:blur(4px);transition:filter .15s}.ex-rrn:hover,.ex-rrn:focus{filter:none}.ex-t td{vertical-align:top}.ex-iss{color:var(--crit);font-size:12px;min-width:120px}.cell-in.hand{border-color:var(--accent);background:#fff7dc}.ex-cands{max-height:250px;overflow:auto}
 .wk-sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px}.wk-sub .chip{cursor:pointer;font-size:12px}.wk-acts{display:flex;flex-direction:column;gap:6px;min-width:112px}.wk-acts>.btn{width:100%}.wk-sec{display:flex;gap:4px}.wk-sec .btn{flex:1;padding-left:6px;padding-right:6px;color:var(--ink2,#555)}
 </style></head><body>
-<title>통장 가계부 v6.9.3</title>
+<title>통장 가계부 v6.9.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: 한 장짜리 업무 도구. 상단 요약 띠 → 탭(장부 / 예산표 / 그래프 / 분류 설정). 숫자는 장부처럼 모노 서체로 정렬. */
@@ -410,7 +410,7 @@ body.setup .tabs.main, body.setup .tabs.fundbar, body.setup #av-bar, body.setup 
 details.more-g{margin-top:22px}
 details.more-g > summary{cursor:pointer;color:var(--ink2);font-weight:500;padding:8px 0}
 #app{display:none} body.unlocked #app{display:block}
-body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,body.viewer #sub-tabs,body.viewer #day-box,body.viewer #hd-undo,body.viewer #hd-guide,body.viewer #hd-lock,body.viewer #hd-nav [data-nav="admin"],body.viewer #pj-m-edit,body.viewer #pj-m-view,body.viewer #rp-m-view,body.viewer #rp-m-pm,body.viewer #rp-xl,body.viewer #pj-edit-go,body.viewer #all-xl,body.viewer #o-recent,body.viewer [data-unc],body.viewer #gbanner,body.viewer #sh-chip,body.viewer .vhide,body.viewer .pv{display:none!important}
+body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,body.viewer #sub-tabs,body.viewer #day-box,body.viewer #hd-undo,body.viewer #hd-guide,body.viewer #hd-lock,body.viewer #hd-nav [data-nav="admin"],body.viewer #pj-m-edit,body.viewer #pj-m-list,body.viewer #pj-m-view,body.viewer #rp-m-view,body.viewer #rp-m-pm,body.viewer #rp-xl,body.viewer #pj-edit-go,body.viewer #all-xl,body.viewer #o-recent,body.viewer [data-unc],body.viewer #gbanner,body.viewer #sh-chip,body.viewer .vhide,body.viewer .pv{display:none!important}
 .mgcard{border:1.5px solid var(--accent);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)}
 .mg-h{display:flex;gap:12px;align-items:center}
 .mg-ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);flex:none}
@@ -451,7 +451,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
 <div class="lock" id="lock">
   <form class="lock-box" id="lock-f" autocomplete="off">
     <h1>통장 가계부</h1>
-    <p class="sub">용인시정연구원 · v6.9.3</p>
+    <p class="sub">용인시정연구원 · v6.9.5</p>
     <div class="lock-file" id="lock-file"></div>
     <input class="field" id="lock-pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
     <button class="btn primary" id="lock-go" type="submit">열기</button>
@@ -618,7 +618,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
   <!-- 과제별: 실 → 과제구분 → 과제 -->
   <section class="panel" id="p-proj" role="tabpanel" aria-labelledby="tab-proj" hidden>
     <div id="pj-top"></div>
-    <div class="row" id="pj-bar" style="gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center"><button class="btn" id="pj-m-view" aria-pressed="true">현황</button><button class="btn" id="pj-m-edit" aria-pressed="false">예산 조정</button><select class="field" id="pj-room" style="height:34px" aria-label="실"></select><select class="field" id="pj-kind" style="height:34px" aria-label="과제 구분"></select><input class="field" id="pj-q" placeholder="과제 이름 찾기" style="height:34px;width:200px" aria-label="과제 검색"><button class="btn" id="pj-xl">과제별 엑셀</button></div>
+    <div class="row" id="pj-bar" style="gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center"><button class="btn" id="pj-m-view" aria-pressed="true">현황</button><button class="btn" id="pj-m-edit" aria-pressed="false">예산 조정</button><button class="btn" id="pj-m-list" aria-pressed="false" title="편성표 엑셀로 과제를 한꺼번에 만들거나, 약칭·과제명이 바뀐 편성표로 통째로 맞춥니다">목록 넣기·바꾸기</button><select class="field" id="pj-room" style="height:34px" aria-label="실"></select><select class="field" id="pj-kind" style="height:34px" aria-label="과제 구분"></select><input class="field" id="pj-q" placeholder="과제 이름 찾기" style="height:34px;width:200px" aria-label="과제 검색"><button class="btn" id="pj-xl">과제별 엑셀</button></div>
     <div id="pj-body"></div>
   </section>
 
@@ -990,7 +990,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
         <li>「입력」 화면에서 내용과 금액을 쓰고 Enter. 예) <code>10월 우편요금</code> · <code>27130</code></li>
         <li>내용에 월(10월, 시월)을 같이 쓰면 월이 자동으로 잡히고, 예산 항목도 자동으로 찾습니다.</li>
         <li>항목을 못 찾으면 빨간 표시가 뜹니다. 「최근 입력」에서 「수정」을 누르고 항목을 고르세요.</li>
-        <li><b>예금이자처럼 예산과목이 없는 돈</b>: 작업창에 통장 적요 그대로 넣으면 됩니다. <code>예금이자</code> → 수입(671-01 예금 이자수익). 다른 들어온 돈(정기예금 만기·환수)처럼 <b>− 금액</b>으로 넣어도 되고, + 로 넣어도 들어온 돈으로 잡힙니다. 같이 빠지는 <code>결산법인세</code>·<code>결산지방세</code>와 세외수입통장으로 보내는 <code>예금이자 세입조치</code> → 「예산 밖 · …」 항목(+ 금액)으로 자동으로 잡힙니다. 세입조치를 세금 빼기 전 이자 전액으로 하면, 세금은 통장 잔액 옆에 「세금 등으로 나간 돈」으로 따로 보입니다(「채울 예산」에는 안 들어감). 예산 밖 항목은 통장 잔액에만 들어가고 집행액·미분류에는 안 들어가며, 엑셀 현금출납부에는 지난해처럼 예산과목 빈칸으로 들어갑니다. 결산 자료에서 이자와 세금이 짝지어지도록 세 줄은 지출일자를 같게 넣으세요. 다른 예산 밖 출금은 예산항목에서 「예산 밖 · 기타 출금」을 고르세요.</li>
+        <li><b>예금이자처럼 예산과목이 없는 돈</b>: 작업창에 통장 적요 그대로 넣으면 됩니다. <code>예금이자</code> → 수입(671-01 예금 이자수익). 다른 들어온 돈(정기예금 만기·환수)처럼 <b>− 금액</b>으로 넣어도 되고, + 로 넣어도 들어온 돈으로 잡힙니다. 같이 빠지는 <code>결산법인세</code>·<code>결산지방세</code>와 세외수입통장으로 보내는 <code>예금이자 세입조치</code> → 「예산 밖 · …」 항목(+ 금액)으로 자동으로 잡힙니다. 세입조치를 세금 빼기 전 이자 전액으로 하면, 세금은 통장 잔액 옆에 「세금 등으로 나간 돈」으로 따로 보입니다(「채울 예산」에는 안 들어감). 잘못 보낸 세입조치를 돌려받았으면 통장에 찍힌 대로 <code>세입조치 반환</code>처럼 「세입조치」가 들어간 적요로 − 금액을 넣으세요(결산 자료에서 실제 세입조치 금액으로 계산됩니다). 예산 밖 항목은 통장 잔액에만 들어가고 집행액·미분류에는 안 들어가며, 엑셀 현금출납부에는 지난해처럼 예산과목 빈칸으로 들어갑니다. 결산 자료에서 이자와 세금이 짝지어지도록 세 줄은 지출일자를 같게 넣으세요. 다른 예산 밖 출금은 예산항목에서 「예산 밖 · 기타 출금」을 고르세요.</li>
         <li>출연금 통장은 <b>엑셀에서 불러온 달까지 이미 들어 있습니다</b>(화면 맨 위 제목 아래에 몇 월까지인지 나옵니다). 그다음 달분부터 입력하세요. 같은 달을 또 넣으면 두 번 잡힙니다.</li>
       </ul>
 
@@ -1011,7 +1011,9 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
         <li>「관리」는 세 통장을 한곳에서 관리합니다. 위쪽의 「관리할 통장」으로 통장을 바꿔 가며 장부·기간별 보고·연초 예산·예산 이전·분류 규칙을 고칩니다.</li>
         <li>「관리 → 새해 장부」에서 다음 해 <b>세출예산서 엑셀</b>(「세출예산서(출연금)」·「세출예산서(순세계잉여금)」 시트)을 고르면 그 항목·금액으로 새해 장부 파일을 <b>따로</b> 만듭니다. 지금 장부는 결산용으로 그대로 남고, 잠금 화면의 「다른 파일」로 두 장부를 오갑니다.</li>
         <li>새해 장부를 연 뒤 「관리 → 설정 → 엑셀에서 장부 불러오기」에서 기금(출연금·이월출연금)을 고르고 그해 <b>빈 예산집행현황 엑셀</b>을 고르면 「이 엑셀을 원본으로 연결」이 나옵니다. 연결하면 장부의 항목·예산·자동 분류는 그대로 두고, 업무 마감 때 그 엑셀에 지출 완료 내역을 이어 붙인 갱신본을 받습니다(지난해와 같은 방식). 지출 내역이 든 엑셀이나 다른 해 엑셀은 새해 장부에 불러오지 않습니다.</li>
-        <li>새해 연구과제는 「과제별 현황 → 예산 조정 → 연구과제 목록 넣기」(과제가 하나도 없으면 과제별 현황 첫 화면)에서 편성표 엑셀(부서·구분·연구과제명·연구책임·총 예산, 「약칭」 칸이 있으면 그 이름)을 골라 한꺼번에 만듭니다. 인건비·회의비·여비·수용비·조사비는 0원인 <b>항목 미정</b>으로 만들고, 총 예산(편성액)은 정책연구사업·기획연구사업에 그대로 둡니다. 연구계획서로 항목 금액이 정해지면 예산 조정 표의 그 과제 줄에 넣고 저장하거나, 여러 과제를 엑셀에서 복사해 「항목 금액 붙여넣기」에 붙여넣으면 그만큼 그 과제의 풀(정책과제 → 정책연구사업, 기획과제 → 기획연구사업)에서 옮겨집니다. 항목이 정해지기 전에 쓴 돈도 그 과제 항목으로 넣으면 됩니다(과제 합계는 편성액으로 봄). 업무 마감 때 엑셀 월말결산 빈 과제 칸과 연구과제별 집행현황(요약·세부)에 과제 줄이 들어갑니다.</li>
+        <li>새해 연구과제는 「과제별 현황 → 목록 넣기·바꾸기」(과제가 하나도 없으면 과제별 현황 첫 화면)에서 편성표 엑셀(부서·구분·연구과제명·연구책임·총 예산, 「약칭」 칸이 있으면 그 이름)을 골라 한꺼번에 만듭니다. 인건비·회의비·여비·수용비·조사비는 0원인 <b>항목 미정</b>으로 만들고, 총 예산(편성액)은 정책연구사업·기획연구사업에 그대로 둡니다. 연구계획서로 항목 금액이 정해지면 예산 조정 표의 그 과제 줄에 넣고 저장하거나, 여러 과제를 엑셀에서 복사해 「항목 금액 붙여넣기」에 붙여넣으면 그만큼 그 과제의 풀(정책과제 → 정책연구사업, 기획과제 → 기획연구사업)에서 옮겨집니다. 항목이 정해지기 전에 쓴 돈도 그 과제 항목으로 넣으면 됩니다(과제 합계는 편성액으로 봄). 업무 마감 때 엑셀 월말결산 빈 과제 칸과 연구과제별 집행현황(요약·세부)에 과제 줄이 들어갑니다.</li>
+        <li>약칭·연구과제명·편성액이 바뀐 새 편성표가 오면 같은 「목록 넣기·바꾸기」에서 다시 고르세요. 지금 과제와 <b>연구과제명</b>으로 짝지어(없으면 약칭·비슷한 이름으로) 바뀐 것만 보여 주고, 「적용」을 누르면 약칭(예산 항목 이름)을 바꾸고, 새 과제는 만들고, 편성표에서 빠진 과제는 지웁니다(나눈 예산은 풀로 돌아감). 지출·품의가 있거나 업무 마감 엑셀에 이미 들어간 과제는 약칭을 바꾸거나 지우지 않고 연구과제명·연구책임만 고칩니다 — 그래서 약칭은 1월 업무 마감 전에 정해 넣는 것이 가장 좋습니다.</li>
+        <li>팀원 화면(GitHub)은 장부마다 자기 해 자료로 올라갑니다. 올해 장부가 처음 화면이고, 팀원은 화면 위쪽 연도 칸에서 다른 해(예: 새해 장부, 결산 중인 지난해 장부)를 골라 봅니다.</li>
         <li>「관리 → 결산 자료」에서 결산 자료 입력 도구로 넘길 파일(가계부_결산자료_연도_MMDD.json)을 내려받습니다. 이자·정기예금·잡수입·12월 법인카드·자산 취득(405)·연구과제가 들어가고, 세입세출외 통장 내역 파일을 넣으면 세입세출외 1년 입출금·잔액도 들어갑니다. 파일은 이 PC에만 저장되고 GitHub에는 올라가지 않습니다.</li>
         <li>「기타소득(수당)」 탭 아래쪽 「저장된 건」에서 여러 건을 체크하면 <b>농협 업로드 파일을 한 파일로</b> 받습니다. 원천세는 <b>품의서마다 그 품의서 사람들 몫(소득세+지방소득세)을 합쳐 한 줄</b>로, 그 품의서 사람들 줄 바로 다음에 들어갑니다. 지출 완료가 아닌 건은 미리 체크되어 있습니다.</li>
         <li><b>작업창에서 수당 품의를 지출 완료하면</b> 「기타소득(수당)」 저장된 건의 「지출완료」가 <b>자동으로 O</b>가 됩니다(옆에 「자동」 표시). 되돌리기하면 같이 풀리고, 직접 끈 건은 다시 켜지 않습니다. 품의 없이 「직접 입력」한 건은 직접 체크합니다.</li>
@@ -1143,6 +1145,26 @@ const SNAP_FILE = '통장가계부_현황자료.js';
 const VTITLE = '예산 집행 현황';
 const SNAP_JSON = 'data.enc.json';
 let snapBusy = false, VPW = '', VGH = false;
+/* v6.9.5: 연도별 자료 — 올해 장부는 data.enc.json, 다른 해 장부는 data-연도.enc.json. 팀원 화면 위 연도 칸에서 골라 봄 */
+let VFILE = SNAP_JSON, VFY = 0, VYS = null;
+const vYF = y => 'data-' + y + '.enc.json';
+async function vFetch(f){ try { const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j && j.enc) return j; } } catch(e){} return null; }
+/* 같은 해 파일이 둘이면 더 나중에 올린 쪽, 고른 해(없으면 올해)가 있으면 그 해 */
+async function vPickYear(sn0){
+  const CAL = new Date().getFullYear(), y0 = Number(sn0.base && sn0.base.baseYear) || CAL, f0 = VFILE, at0 = String(sn0.at || '');
+  const cand = Array.from(new Set([y0 - 1, y0, y0 + 1, CAL - 1, CAL, CAL + 1])).filter(y => y > 2000 && y < 2100), ex = new Set();
+  await Promise.all(cand.map(async y => { if (vYF(y) === f0) { ex.add(y); return; } try { const r = await fetch(vYF(y) + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (r.ok) ex.add(y); } catch(e){} }));
+  VYS = Array.from(new Set([y0].concat(Array.from(ex)))).sort((a, b) => a - b);
+  let want = 0; try { want = Number(sessionStorage.getItem('ccgv:yr')) || 0; } catch(e){}
+  if (VYS.indexOf(want) < 0) want = VYS.indexOf(CAL) >= 0 ? CAL : y0;
+  VFILE = f0; VFY = y0;
+  let j = null, f = '';
+  if (want === y0) { if (ex.has(y0) && vYF(y0) !== f0) { const j1 = await vFetch(vYF(y0)); if (j1 && String(j1.at || '') > at0) { j = j1; f = vYF(y0); } } }
+  else { j = await vFetch(vYF(want)); f = vYF(want); }
+  if (!j) return sn0;
+  try { const sn = await decJSON(j.enc, VPW); if (sn && sn.base) { VFILE = f; VFY = Number(sn.base.baseYear) || want; return sn; } } catch(e){}
+  return sn0;
+}
 function snapScript(){
   return new Promise(res => {
     window.__CCG_SNAP = null;
@@ -1159,8 +1181,8 @@ async function snapLoad(sameAt){
   if (snapBusy) return null;
   snapBusy = true;
   try {
-    let j = null;
-    try { const r = await fetch(SNAP_JSON + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) j = await r.json(); } catch(e){}
+    let j = await vFetch(VFILE);
+    if (!j && !sameAt && VFILE === SNAP_JSON) { const c = new Date().getFullYear(); for (const y of [c, c + 1, c - 1]) { j = await vFetch(vYF(y)); if (j) { VFILE = vYF(y); break; } } }
     if (j && j.enc) {
       if (sameAt && j.at === sameAt) return 'same';
       if (!VPW) return { need: true };
@@ -1198,6 +1220,7 @@ async function viewBoot($l){
     $l('v-retry').addEventListener('click', () => location.reload());
     return;
   }
+  if (VGH) { try { sn = await vPickYear(sn); } catch(e){ console.error(e); } }
   document.body.classList.add('unlocked', 'viewer'); $l('lock').remove();
   await app(sn.base, '', { view: true, snap: sn });
 }
@@ -1500,11 +1523,37 @@ async function fsWrite(d){
 function fsApply(d){
   if (d.base && (d.base.ver || 0) !== (ROOT.ver || 0)) { const bc = $('#base-changed'); if (bc) bc.hidden = false; }
   S.allE = d.entries.slice(); S.allR = d.rules.slice(); S.budgets = d.budgets.slice(); S.etc = Array.isArray(d.etc) ? d.etc.slice() : []; S.days = Array.isArray(d.days) ? d.days.slice() : []; S.etcp = Array.isArray(d.etcp) ? d.etcp.slice() : []; S.etat = Array.isArray(d.etat) ? d.etat.slice() : [];
+  S.years = (d.years || []).map(Number).filter(Boolean);
   if (d.years.length) { const ys = Array.from(new Set(localYears().concat(d.years.map(Number)))); lsSet('ccg:years', JSON.stringify(ys)); }
   splitParts(); buildCtx(); S.loaded.e = S.loaded.r = S.loaded.b = true;
   BM = budMap(); Store.emit();
   GH.cfg = d.gh && d.gh.owner && d.gh.repo && d.gh.token && d.gh.pw ? d.gh : null;
   shSchedule(); ghSchedule();
+}
+/* v6.9.5: 장부를 열 때 한 번 고침
+   ① 207-02 전산개발비처럼 207-01이 아닌 연구개발비가 「연구사업운영」에 들어 있으면 「연구개발비」 대분류로
+   ② 새해 장부에 따라온 지난해 마감 엑셀 기록 지우기(팀원 화면에 지난해 엑셀이 보이지 않게)
+   ③ 지금 과제 목록에 없는 연구책임·완료 표시 지우기(지난해 장부에서 따라온 것) */
+const fix207 = m => /^207-(0[2-9]|[1-9]\d)\s/.test(String((m && m[0]) || '')) && m[1] === '연구사업운영';
+async function openFix(){
+  if (VIEW || S.mode !== 'file') return;
+  const bs = b => [b].concat(Object.keys(b.xf || {}).map(k => b.xf[k])).filter(Boolean);
+  const n207 = bs(ROOT).reduce((a, b) => a + (b.master || []).filter(fix207).length, 0);
+  const cl = GH.cfg && GH.cfg.close, stale = cl ? FUND3.filter(p => cl[p] && !closeMine(cl[p])) : [];
+  const ks = new Set(((ROOT.proj && ROOT.proj.items) || []).map(x => x.key)), odd = o => Object.keys((o && typeof o === 'object') ? o : {}).filter(k => !ks.has(k));
+  const oPm = odd(ROOT.pm), oPd = odd(ROOT.pdone);
+  if (!n207 && !stale.length && !oPm.length && !oPd.length) return;
+  const drop = (o, ks0) => { const n = Object.assign({}, o); ks0.forEach(k => delete n[k]); return n; };
+  const ok = await Store._file(d => {
+    const b = d.base;
+    if (b) { bs(b).forEach(x => (x.master || []).forEach(m => { if (fix207(m)) m[1] = '연구개발비'; })); if (oPm.length && b.pm) b.pm = drop(b.pm, oPm); if (oPd.length && b.pdone) b.pdone = drop(b.pdone, oPd); }
+    if (stale.length && d.gh && d.gh.close) { const c = Object.assign({}, d.gh.close); stale.forEach(p => { if (c[p] && !closeMine(c[p])) delete c[p]; }); d.gh.close = c; }
+  });
+  if (ok === false) return;
+  bs(ROOT).forEach(x => (x.master || []).forEach(m => { if (fix207(m)) m[1] = '연구개발비'; }));
+  if (oPm.length && ROOT.pm) ROOT.pm = drop(ROOT.pm, oPm); if (oPd.length && ROOT.pdone) ROOT.pdone = drop(ROOT.pdone, oPd);
+  baseRefresh(); Store.emit(); renderSh();
+  if (n207) toast('207-02 연구과제 관리시스템 용역 개발비 등을 「연구개발비 › 전산개발비」로 옮겼습니다');
 }
 /* ───────── 팀 공유: 현황 자료 파일 (보기 전용 화면이 읽음) ───────── */
 const SH = { h: null, ok: false, at: '', err: '', busy: false };
@@ -1536,11 +1585,11 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.3', base: snapBase(), entries: ents, rules, budgets: buds, years: localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.5', base: snapBase(), entries: ents, rules, budgets: buds, years: S.mode === 'file' ? (S.years || []) : localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
-  const o = {}; FUND3.forEach(p => { const x = c[p]; if (x && x.name && x.at) o[p] = { name: String(x.name), at: String(x.at), size: Number(x.size) || 0 }; });
+  const o = {}; FUND3.forEach(p => { const x = c[p]; if (x && x.name && x.at && closeMine(x)) o[p] = Object.assign({ name: String(x.name), at: String(x.at), size: Number(x.size) || 0 }, x.path ? { path: String(x.path) } : {}); });
   return Object.keys(o).length ? o : undefined;
 }
 function snapText(){ return '/* 통장 가계부 현황 자료 — 「현황 보기」 파일이 읽는 자료입니다. 직접 고치지 마세요. */\nwindow.__CCG_SNAP=' + JSON.stringify(snapBuild()) + ';\n'; }
@@ -1587,12 +1636,13 @@ function ghErr(status){
   e.ghmsg = status === 401 ? '토큰이 맞지 않습니다 (만료됐거나 복사가 잘못됨)' : status === 403 ? '권한이 없습니다 — 토큰에 이 저장소의 Contents 읽기·쓰기 권한이 필요합니다' : status === 404 ? '저장소를 찾을 수 없습니다 — 계정·저장소 이름과, 토큰이 이 저장소를 허용했는지 확인하세요' : status === 409 || status === 422 ? '동시에 바뀌어 올리지 못했습니다 (잠시 뒤 자동 재시도)' : '올리지 못했습니다 (오류 ' + status + ')';
   return e;
 }
-async function ghPut(cfg, text){
-  const url = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + GH_PATH;
+async function ghPut(cfg, text, path){
+  path = path || GH_PATH;
+  const url = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + '/contents/' + path;
   const hd = { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github.object+json', 'X-GitHub-Api-Version': '2022-11-28' };
   for (let k = 0; k < 2; k++) {
     let sha; const g = await fetch(url, { headers: hd, cache: 'no-store' });
-    if (g.ok) { const o = await g.json(); sha = o && o.sha; } else if (g.status !== 404) throw ghErr(g.status);
+    if (g.ok) { const o = await g.json(); sha = o && o.sha; if (path === GH_PATH && o && o.content) await ghKeepYear(cfg, o.content); } else if (g.status !== 404) throw ghErr(g.status);
     const body = { message: '현황 갱신 ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + 'Z', content: b64(te.encode(text)) };
     if (sha) body.sha = sha;
     const r = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hd, { 'Accept': 'application/vnd.github+json' }), body: JSON.stringify(body) });
@@ -1602,7 +1652,24 @@ async function ghPut(cfg, text){
   }
   throw ghErr(409);
 }
-const ghYearOk = () => (Number(ROOT.baseYear) || 0) === new Date().getFullYear();
+const ghYearOk = () => true;   /* v6.9.5: 장부마다 자기 연도 파일로 올리므로 늘 올림 */
+/* v6.9.5: 올리는 곳 — 올해 장부는 data.enc.json(예전 화면과 같음), 다른 해 장부는 data-연도.enc.json */
+const ghTarget = () => { const by = Number(ROOT.baseYear) || 0; return !by || by === new Date().getFullYear() ? GH_PATH : 'data-' + by + '.enc.json'; };
+const ghTxt = b => { try { return new TextDecoder().decode(Uint8Array.from(atob(String(b || '').replace(/\s+/g, '')), c => c.charCodeAt(0))); } catch(e){ return ''; } };
+/* 마감 엑셀 기록이 이 장부 것인지 — 새해 장부에 따라온 지난해 기록은 아님 */
+function closeMine(c){ if (!c) return false; const by = Number(ROOT.baseYear) || 0; if (c.y) return Number(c.y) === by; const t = new Date(c.at); return !by || isNaN(t) || t.getFullYear() >= by; }
+/* data.enc.json에 다른 해 자료가 있으면(새해 장부가 처음 올릴 때) 덮어쓰기 전에 data-그해.enc.json으로 옮겨 둠 — 그 파일이 없거나 더 오래됐을 때만 */
+async function ghKeepYear(cfg, b64s){
+  let j = null; try { j = JSON.parse(ghTxt(b64s)); } catch(e){ return; }
+  if (!j || !j.enc) return;
+  const by = Number(ROOT.baseYear) || 0; let y = Number(j.y) || 0;
+  if (!y) { try { const sn = await decJSON(j.enc, cfg.pw); y = Number(sn && sn.base && sn.base.baseYear) || 0; } catch(e){ return; } }
+  if (!y || y === by) return;
+  const path = 'data-' + y + '.enc.json', g = await fetch(ghUrl(cfg, path), { headers: ghHd(cfg), cache: 'no-store' });
+  if (g.ok) { const o = await g.json(); let at = ''; try { at = JSON.parse(ghTxt(o && o.content)).at || ''; } catch(e){} if (at && at >= String(j.at || '')) return; }
+  else if (g.status !== 404) throw ghErr(g.status);
+  await ghPutPath(cfg, path, b64(te.encode(JSON.stringify(Object.assign({}, j, { y })))), y + '년 현황 보관 ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + 'Z');
+}
 function ghYearWhy(){ const by = Number(ROOT.baseYear) || 0, y = new Date().getFullYear(); return by > y ? by + '년 장부는 ' + by + '년 1월부터 올립니다' : '지난해(' + by + '년) 장부라 지금 팀 화면을 덮어쓰지 않습니다'; }
 function ghSchedule(){ if (VIEW || !GH.cfg || S.mode !== 'file') return; if (!ghYearOk()) { if (!GH.skip) { GH.skip = true; renderSh(); } return; }   /* 지난해 장부·아직 시작 안 한 새해 장부를 열었을 때는 팀 화면을 덮어쓰지 않음 (수동 올리기는 가능) */ GH.skip = false; clearTimeout(GH.t); GH.t = setTimeout(() => ghWrite(false), 8000); }
 async function ghWrite(manual){
@@ -1610,10 +1677,10 @@ async function ghWrite(manual){
   if (GH.busy) { ghSchedule(); return false; }
   GH.busy = true; renderSh();
   try {
-    const snap = snapBuild(), key = JSON.stringify(Object.assign({}, snap, { at: '' }));
+    const snap = snapBuild(), path = ghTarget(), key = path + '|' + JSON.stringify(Object.assign({}, snap, { at: '' }));
     if (!manual && key === GH.last) return true;
-    const wrap = { v: 1, note: '통장 가계부 현황 자료(암호화됨). 직접 고치지 마세요.', at: snap.at, enc: await encJSON(snap, cfg.pw) };
-    await ghPut(cfg, JSON.stringify(wrap));
+    const wrap = { v: 1, note: '통장 가계부 현황 자료(암호화됨). 직접 고치지 마세요.', at: snap.at, y: Number(ROOT.baseYear) || undefined, enc: await encJSON(snap, cfg.pw) };
+    await ghPut(cfg, JSON.stringify(wrap), path);
     GH.last = key; GH.at = hm(new Date()); GH.err = '';
     if (manual) toast('GitHub에 올렸습니다. 팀원 화면에는 1~2분 안에 반영됩니다');
     return true;
@@ -1662,17 +1729,19 @@ async function ghClosePut(p, name, u8){
   GH.cbusy = true; renderSh();
   try {
     const enc = await encBin(pt, cfg.pw);
-    await ghLock(() => ghPutPath(cfg, closePath(p), b64(enc), FSHORT[p] + ' 마감 엑셀 ' + at.slice(0, 16).replace('T', ' ') + 'Z'));
-    const ok = await Store._file(d => { if (!d.gh) return; d.gh.close = Object.assign({}, d.gh.close || {}); d.gh.close[p] = { name, at, size: u8.length }; });
+    const by = Number(ROOT.baseYear) || 0, path = by ? 'close_' + p + '-' + by + '.enc' : closePath(p);
+    await ghLock(() => ghPutPath(cfg, path, b64(enc), FSHORT[p] + ' 마감 엑셀 ' + at.slice(0, 16).replace('T', ' ') + 'Z'));
+    const ok = await Store._file(d => { if (!d.gh) return; d.gh.close = Object.assign({}, d.gh.close || {}); d.gh.close[p] = Object.assign({ name, at, size: u8.length, path }, by ? { y: by } : {}); });
     return ok ? { ok: true } : { ok: false, err: '장부 파일에 기록하지 못했습니다' };
   } catch(e){ return { ok: false, err: ghMsg(e) }; }
   finally { GH.cbusy = false; renderSh(); }
 }
 async function ghCloseRemove(p){
   const cfg = GH.cfg; if (!cfg) return { ok: false, err: '팀 공유가 꺼져 있습니다' };
+  const c0 = cfg.close && cfg.close[p]; if (c0 && !closeMine(c0)) return { ok: false, err: '이 장부에서 올린 파일이 아닙니다' };
   GH.cbusy = true; renderSh();
   try {
-    await ghLock(() => ghDelPath(cfg, closePath(p), FSHORT[p] + ' 마감 엑셀 내림'));
+    await ghLock(() => ghDelPath(cfg, (c0 && c0.path) || closePath(p), FSHORT[p] + ' 마감 엑셀 내림'));
     const ok = await Store._file(d => { if (d.gh && d.gh.close) { d.gh.close = Object.assign({}, d.gh.close); delete d.gh.close[p]; } });
     return ok ? { ok: true } : { ok: false, err: '장부 파일에 기록하지 못했습니다' };
   } catch(e){ return { ok: false, err: ghMsg(e) }; }
@@ -1720,7 +1789,7 @@ async function ghSave(){
   await ghWrite(true);
   if (sameRepo && !samePw && old.close) {
     let n = 0;
-    for (const p of FUND3) { const c = old.close[p], rec = c ? await xbGet(p) : null; if (rec && rec.u8 && rec.name === c.name && (await ghClosePut(p, rec.name, rec.u8)).ok) n++; }
+    for (const p of FUND3) { const c = closeMine(old.close[p]) ? old.close[p] : null, rec = c ? await xbGet(p) : null; if (rec && rec.u8 && rec.name === c.name && (await ghClosePut(p, rec.name, rec.u8)).ok) n++; }
     toast(n ? '마감 엑셀 ' + n + '개를 새 공유 비밀번호로 다시 올렸습니다' : '공유 비밀번호가 바뀌어 마감 엑셀은 다음 업무 마감 때 다시 올라갑니다');
   }
 }
@@ -1744,7 +1813,8 @@ function renderSh(){
   h += '<p class="sec-p" style="margin-top:12px"><b>① 인터넷 주소로 공유 (GitHub · 자동 · 암호화)</b></p>';
   if (gc) {
     h += '<p class="sec-p">팀원에게 알려줄 주소: <b>https://' + esc(gc.owner) + '.github.io/' + esc(gc.repo) + '/</b> <button class="btn sm" data-sh="copy">주소 복사</button></p>' +
-      '<p class="sec-p">' + (GH.busy ? '올리는 중…' : GH.err ? '<span class="neg">' + esc(GH.err) + '</span>' : GH.at ? '마지막으로 올린 시각 ' + GH.at : '아직 올리지 않았습니다') + ' · 토큰·공유 비밀번호는 저장되어 있습니다(다시 보이지 않음)</p>';
+      '<p class="sec-p">' + (GH.busy ? '올리는 중…' : GH.err ? '<span class="neg">' + esc(GH.err) + '</span>' : GH.at ? '마지막으로 올린 시각 ' + GH.at : '아직 올리지 않았습니다') + ' · 토큰·공유 비밀번호는 저장되어 있습니다(다시 보이지 않음)</p>' +
+      '<p class="sec-p">이 장부는 팀원 화면의 <b>' + (Number(ROOT.baseYear) || '') + '년</b> 자료로 올라갑니다. 해마다 따로 올라가서, 팀원은 화면 위쪽 연도 칸에서 해를 골라 봅니다(올해 장부가 처음 화면).</p>';
   }
   h += '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><input class="field" id="gh-owner" placeholder="GitHub 계정 이름" value="' + esc(gc ? gc.owner : '') + '" style="max-width:190px" autocomplete="off"><input class="field" id="gh-repo" placeholder="저장소 이름" value="' + esc(gc ? gc.repo : 'yribank') + '" style="max-width:160px" autocomplete="off"></div>' +
     '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><input class="field" id="gh-token" type="password" placeholder="' + (gc ? '토큰 (바꿀 때만 입력)' : '토큰 (github_pat_ 로 시작)') + '" style="max-width:260px" autocomplete="off"><input class="field" id="gh-pw" type="password" placeholder="' + (gc ? '공유 비밀번호 (바꿀 때만 입력)' : '공유 비밀번호 (팀원이 입력할 것, 8자 이상)') + '" style="max-width:260px" autocomplete="new-password"></div>' +
@@ -1752,7 +1822,7 @@ function renderSh(){
     '<p class="sec-p" style="margin-top:8px">공유 비밀번호는 <b>장부 비밀번호와 다르게</b> 정하세요. 올라가는 파일은 이 비밀번호로 암호화되어, 주소를 알아도 비밀번호 없이는 읽을 수 없습니다.</p>';
   if (gc) {
     h += '<div class="card box" style="margin-top:12px"><p class="sec-p" style="margin:0"><b>마감 엑셀</b> — 업무 마감 때 받는 「원본 엑셀 갱신본」이 팀원 화면에도 자동으로 올라갑니다(공유 비밀번호로 암호화). 팀원은 전체 현황의 「마감 엑셀 받기」에서 받습니다. 이미 만든 엑셀은 「파일 골라 올리기」로 올립니다.</p>' +
-      FUND3.map(p => { const c = gc.close && gc.close[p], arm = GH.arm === 'cdel:' + p;
+      FUND3.map(p => { const c = gc.close && closeMine(gc.close[p]) ? gc.close[p] : null, arm = GH.arm === 'cdel:' + p;
         return '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><b style="min-width:76px">' + esc(FSHORT[p]) + '</b><span class="ink2">' + (c ? esc(c.name) + ' <span class="muted">· ' + esc(vstamp(c.at)) + ' 올림</span>' : '<span class="muted">올린 파일 없음</span>') + '</span>' +
           '<button class="btn sm" data-sh="cup:' + p + '"' + (GH.cbusy ? ' disabled' : '') + '>' + (c ? '다른 파일 올리기' : '파일 골라 올리기') + '</button>' + (c ? '<button class="btn sm' + (arm ? ' danger' : '') + '" data-sh="cdel:' + p + '"' + (GH.cbusy ? ' disabled' : '') + '>' + (arm ? '정말 내리기' : '내리기') + '</button>' : '') + '</div>'; }).join('') +
       (GH.cbusy ? '<p class="sec-p" style="margin-top:8px">마감 엑셀을 올리는 중…</p>' : '') + '</div>';
@@ -1802,7 +1872,7 @@ async function vCloseGet(p){
   const m = VCLOSE && VCLOSE[p]; if (!m || vcBusy) return;
   vcBusy = true; toast(FSHORT[p] + ' 마감 엑셀을 받는 중…');
   try {
-    let u8 = null; try { const r = await fetch(closePath(p) + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) u8 = new Uint8Array(await r.arrayBuffer()); } catch(e){}
+    let u8 = null; try { const r = await fetch((m.path || closePath(p)) + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) u8 = new Uint8Array(await r.arrayBuffer()); } catch(e){}
     if (!u8) { toast('파일을 아직 받을 수 없습니다. 올린 직후면 1~2분 뒤 다시 눌러 주세요'); return; }
     let o; try { o = await decBin(u8, VPW); } catch(e){ toast(e && e.message === 'pw' ? '파일을 열 수 없습니다. 새로고침(Ctrl+F5)한 뒤 다시 눌러 주세요' : '파일을 아직 받을 수 없습니다. 1~2분 뒤 다시 눌러 주세요'); return; }
     if (o.h && o.h.at && m.at && o.h.at < m.at) { toast('새 마감 엑셀이 아직 반영되는 중입니다. 1~2분 뒤 다시 눌러 주세요'); return; }
@@ -1815,7 +1885,7 @@ async function viewRefresh(){
     const sn = await snapLoad(VIEWAT);
     if (sn && sn.need) { try { localStorage.removeItem('ccgv:pw'); } catch(e){} location.reload(); return; }
     if (!sn || sn === 'same' || !sn.base || !sn.at || sn.at === VIEWAT) return;
-    if (JSON.stringify(sn.base) !== VIEWBASE) { try { sessionStorage.setItem('ccg:vstate', JSON.stringify({ tab, p: PART, y: YR })); } catch(e){} location.reload(); return; }
+    if (JSON.stringify(sn.base) !== VIEWBASE) { try { sessionStorage.setItem('ccg:vstate', JSON.stringify({ tab, p: PART, y: YR })); if (VFY) sessionStorage.setItem('ccgv:yr', String(VFY)); } catch(e){} location.reload(); return; }
     viewApply(sn); toast('새 현황을 불러왔습니다');
   } finally { vBusy = false; }
 }
@@ -2031,16 +2101,17 @@ document.addEventListener('click', e => { if (e.target.closest('#hd-undo')) undo
 let dl = null;
 
 /* ───────── 연도 · 예산 · 집계 ───────── */
-let YR = Number(lsGet('ccg:yr')) || DATA.baseYear || 2026;
+let YR = (!VIEW && Number(lsGet('ccg:yrb')) === (Number(DATA.baseYear) || 2026) ? Number(lsGet('ccg:yr')) : 0) || DATA.baseYear || 2026;   /* v6.9.5: 고른 연도는 같은 해 장부에서만 */
 let BM = {};
 function budMap(){ const m = {}; S.budgets.filter(b => (b.p || 'chul') === PART).forEach(b => { const mp = new Map(); (b.amts || []).forEach(([l, a]) => mp.set(l, Number(a) || 0)); m[b.y] = mp; }); return m; }
 function budForY(it, y){ const mp = BM[y]; if (mp && mp.has(it.label)) return mp.get(it.label); return (y === (DATA.baseYear || 2026) && !it.custom) ? it.bud : 0; }
 function budFor(it){ return budForY(it, YR); }
 function entryYear(e){ return Number(e.y) || DATA.baseYear || 2026; }
 function yearsList(){
+  if (VIEW && VYS && VYS.length) return VYS.slice();   /* v6.9.5: 팀원 화면은 올라온 연도 자료 */
   const set = new Set([DATA.baseYear || 2026, YR]);
   S.entries.forEach(e => set.add(entryYear(e))); S.budgets.forEach(b => set.add(Number(b.y)));
-  try { (JSON.parse(lsGet('ccg:years') || '[]') || []).forEach(y => set.add(Number(y))); } catch(e){}
+  try { (S.mode === 'file' ? (S.years || []) : (JSON.parse(lsGet('ccg:years') || '[]') || [])).forEach(y => set.add(Number(y))); } catch(e){}
   return Array.from(set).filter(y => y > 1999 && y < 2100).sort((a, b) => a - b);
 }
 function yearOf(t, d){
@@ -3132,7 +3203,8 @@ function fillYears(){
 const NOW = new Date();
 function curMonthFor(y){ return y === NOW.getFullYear() ? NOW.getMonth() + 1 : 12; }
 const P = { from: 1, to: curMonthFor(YR), level: 3, q: '', only: false, view: 'sum' };
-function setYear(y){ YR = y; lsSet('ccg:yr', String(y)); P.from = 1; P.to = curMonthFor(y); CH.dae = CH.jung = null; $('#yr').dataset.sig = ''; schedule(); }
+function vGoYear(y){ try { sessionStorage.setItem('ccgv:yr', String(y)); sessionStorage.setItem('ccg:vstate', JSON.stringify({ tab, p: PART })); } catch(e){} location.reload(); }
+function setYear(y){ if (VIEW && VYS && VYS.length > 1 && y !== VFY) { vGoYear(y); return; } YR = y; lsSet('ccg:yr', String(y)); lsSet('ccg:yrb', String(Number(ROOT.baseYear) || '')); P.from = 1; P.to = curMonthFor(y); CH.dae = CH.jung = null; $('#yr').dataset.sig = ''; schedule(); }
 
 /* ───────── 기간별 현황 ───────── */
 const sumMm = (mm, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += mm[i]; return s; };
@@ -4389,7 +4461,9 @@ function gsFlow(p, y){
 }
 // 이자: 「이자」 입금 줄. 같은 날 법인세·지방세 출금 줄을 붙이고, 뒤에 실입금액(세금 줄이 없으면 총이자)만큼 「세입조치」한 줄을 찾는다
 function gsInterest(p, flow, used){
-  const acct = gsAcct(p), list = [];
+  const acct = gsAcct(p), list = [], RT = /세입조치|반납|반환|취소/;
+  // v6.9.4: 세입조치로 보냈다가 같은 금액을 그대로 돌려받은(취소한) 두 줄은 서로 지움
+  flow.forEach(a => { if (!(a.out > 0) || used.has(a.k) || !/세입조치/.test(a.text)) return; const b = flow.find(z => z !== a && z.out === -a.out && z.d >= a.d && !used.has(z.k) && RT.test(z.text)); if (b) { used.add(a.k); used.add(b.k); } });
   flow.forEach(r => {
     if (!(r.inn > 0) || r.inn >= GS_BIG || used.has(r.k) || isDepo(r.label)) return;
     if (!(/이자/.test(r.text) || /^671-01 예금 이자/.test(r.label)) || /세입조치|원금|예치|환급/.test(r.text)) return;
@@ -4399,8 +4473,18 @@ function gsInterest(p, flow, used){
     let net = corp != null || local != null ? r.inn - (corp || 0) - (local || 0) : null;
     const want = net != null ? net : r.inn;
     const s = flow.find(x => x.d >= r.d && x.out === want && !used.has(x.k) && /세입조치|반납/.test(x.text)) || (net != null ? flow.find(x => x.d >= r.d && x.out === r.inn && !used.has(x.k) && /세입조치|반납/.test(x.text)) : null);
-    if (s) { used.add(s.k); if (net == null) { corp = 0; local = 0; net = r.inn; } }
-    list.push({ d: r.d, acct, fund: p, gross: r.inn, corp, local, net, memo: r.text || r.label, sent: s ? { d: s.d, amt: s.out } : null });
+    let sa = s ? s.out : 0;
+    if (s) {
+      used.add(s.k);
+      if (net == null) { corp = 0; local = 0; net = r.inn; }
+      else if (sa > net) {
+        // v6.9.4: 이자 전액을 세입조치한 뒤 세금만큼 돌려받은 줄(세입조치·반환 − 금액)이 있으면 빼서 실제로 보낸 금액으로
+        let left = sa - net; const take = [];
+        flow.filter(z => z.out < 0 && z.d >= s.d && !used.has(z.k) && RT.test(z.text)).forEach(z => { if (left > 0 && -z.out <= left) { take.push(z); left += z.out; } });
+        if (left === 0) { take.forEach(z => used.add(z.k)); sa = net; }
+      }
+    }
+    list.push({ d: r.d, acct, fund: p, gross: r.inn, corp, local, net, memo: r.text || r.label, sent: s ? { d: s.d, amt: sa } : null });
   });
   return list;
 }
@@ -4487,7 +4571,7 @@ function gsNotes(o){
   return n;
 }
 function gsBuild(){
-  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.3', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
+  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.5', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
   FUND3.forEach(p => {
     const info = withFund(p, () => ({ has: DATA.master.length > 0, by: Number(BASEY), cut: Number(CUT) || 0, file: (DATA.src && DATA.src.file) || '' }));
     if (!info.has) return;
@@ -5036,11 +5120,12 @@ function renderProj(){
     return;
   }
   $('#pj-bar').hidden = false;
-  $('#pj-m-view').setAttribute('aria-pressed', String(PJ.mode === 'view')); $('#pj-m-edit').setAttribute('aria-pressed', String(PJ.mode === 'edit'));
-  if (PJ.mode === 'view') PJ.room = ''; { const rs = $('#pj-room'); if (rs) rs.hidden = PJ.mode === 'view'; }
+  $('#pj-m-view').setAttribute('aria-pressed', String(PJ.mode === 'view')); $('#pj-m-edit').setAttribute('aria-pressed', String(PJ.mode === 'edit')); { const ml = $('#pj-m-list'); if (ml) ml.setAttribute('aria-pressed', String(PJ.mode === 'list')); }
+  if (PJ.mode === 'view') PJ.room = ''; { const rs = $('#pj-room'); if (rs) rs.hidden = PJ.mode !== 'edit'; ['#pj-kind', '#pj-q'].forEach(id => { const el = $(id); if (el) el.hidden = PJ.mode === 'list'; }); }
   const R = projRows(), rooms = Array.from(new Set(R.rows.map(r => r.x.room))), kinds = Array.from(new Set(R.rows.map(r => r.x.kind)));
   const fillSel = (id, first, arr, cur) => { const el = $(id); el.innerHTML = '<option value="">' + first + '</option>' + arr.map(v => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join(''); };
   fillSel('#pj-room', '전체 실', rooms, PJ.room); fillSel('#pj-kind', '전체 과제 구분', kinds, PJ.kind);
+  if (PJ.mode === 'list' && !VIEW) { $('#pj-top').innerHTML = ''; box.innerHTML = renderPjList(true); return; }
   if (PJ.mode === 'edit') { $('#pj-top').innerHTML = ''; box.innerHTML = renderPjEdit(R); return; }
   const T = sumR(R.vis), rest = T.bud - T.sp, rt = T.bud ? T.sp / T.bud : 0;
   const pcs = v => (v * 100).toFixed(1) + '%', wd = v => Math.min(100, v * 100).toFixed(1) + '%';
@@ -5292,9 +5377,9 @@ function renderPjEdit(R){
       '<tr><td><b>합계 확인</b></td><td class="num"><b class="' + (diff ? 'neg' : '') + '">' + fmt(sumP + pi.assigned) + '</b></td><td colspan="2">' + (diff ? '<span class="neg">총합과 ' + fmt(diff) + '원 차이</span>' : '<span style="color:var(--good)">총합과 일치</span>') + '</td></tr></tbody></table></div>' + pjFixBtn(pi, diff, cur) +
       '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted">과제 예산을 바꾸면 자동으로 늘고 줄 풀</span><select class="field pj-poolsel" data-p="' + pi.p + '" style="height:32px"><option value="">(자동 조정 안 함)</option>' + pi.items.map(i => '<option value="' + esc(i.label) + '"' + (i.label === cur ? ' selected' : '') + '>' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select></div>' +
       (pi.items.length > 1 ? '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center" data-tf="' + pi.p + '"><span class="muted">풀끼리 옮기기</span><select class="field tf-from" style="height:32px">' + pi.items.map(i => '<option value="' + esc(i.label) + '">' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select><span class="muted">→</span><select class="field tf-to" style="height:32px">' + pi.items.map((i, k) => '<option value="' + esc(i.label) + '"' + (k === 1 ? ' selected' : '') + '>' + esc(i.label.replace(/^\d{3}-\d{1,2}\s+/, '')) + '</option>').join('') + '</select><input class="field num tf-a" placeholder="금액" style="height:32px;width:130px"><button class="btn sm" data-pjtf="' + pi.p + '">옮기기</button></div>' : '') + '</div>';
-    if (pi.p === 'chul') h += renderPjNew() + renderPjList(true);
+    if (pi.p === 'chul') h += renderPjNew() + pjListLink();
   });
-  if (!pools.some(pi => pi.p === 'chul')) h += renderPjNew() + renderPjList(true);
+  if (!pools.some(pi => pi.p === 'chul')) h += renderPjNew() + pjListLink();
   const rows = R.vis.filter(r => r.x.key.indexOf('수탁:') !== 0);
   if (rows.length) h += renderPjPaste(rows);
   h += '<div class="tw"><table class="pj-edt"><thead><tr><th>과제</th>' + PCATS.map(c => '<th class="r">' + c + '</th>').join('') + '<th class="r">과제 합계</th><th class="r">집행</th><th></th></tr></thead><tbody>';
@@ -5564,7 +5649,7 @@ async function pjnDelete(key){
 /* ───────── v6.8: 연구과제 목록(편성표) 넣기 ─────────
    과제·실·구분·연구책임·편성 총액만 먼저 넣고 인건비·회의비·여비·수용비·조사비는 0원(항목 미정)으로 둠.
    편성 총액은 풀(정책연구사업·기획연구사업)에 그대로 있다가, 항목을 나눌 때 그 과제로 옮겨짐. */
-const PJL = { rows: null, file: '', err: '', msg: '' };
+const PJL = { rows: null, file: '', err: '', msg: '', del: {} };
 const PJ_ROOMS = ['도시공간연구실', '경제사회연구실', 'AI데이터분석센터'];
 function pjPlanOpen(x){ return !!(x && Number(x.plan) > 0 && !x.alloc); }
 function pjLabelsOf(x){
@@ -5593,7 +5678,7 @@ function pjShort(full){
   return pjShortClean(o || t.slice(0, 12));
 }
 async function pjlRead(f){
-  PJL.err = ''; PJL.msg = ''; PJL.rows = null; PJL.file = f.name;
+  PJL.err = ''; PJL.msg = ''; PJL.rows = null; PJL.file = f.name; PJL.del = {};
   try {
     const u8 = new Uint8Array(await f.arrayBuffer()); if (u8[0] === 0xD0 && u8[1] === 0xCF) throw new Error('biff');
     const shs = (await xlsxSheets(u8)).filter(x => x.rows.length); let hit = null;
@@ -5619,96 +5704,225 @@ async function pjlRead(f){
   } catch(err){ PJL.err = err && err.message === 'biff' ? '예전 형식(.xls) 파일입니다. 엑셀에서 .xlsx로 저장한 뒤 고르세요.' : err && err.message === 'nohdr' ? '「연구과제명」과 「총 예산」 제목 칸을 찾지 못했습니다.' : err && err.message === 'norows' ? '과제 줄을 하나도 읽지 못했습니다.' : '엑셀 파일을 읽지 못했습니다. .xlsx 파일인지 확인하세요.'; }
   renderProj();
 }
-function pjlCheck(){
-  const P = (ROOT.proj && ROOT.proj.items) || [], ms = ROOT.master || [], BY = ROOT.baseYear || 2026, seen = new Map();
-  const out = (PJL.rows || []).map((r, i) => {
-    const kw = r.kind.replace(/과제$/, ''), nm = pjShortClean(r.short), name = '(' + kw + ') ' + nm, key = pjKey(name), ex = P.find(x => x.key === key);
-    let st = 'new', err = '';
+/* v6.9.5: 연구과제 목록 넣기·바꾸기 — 다시 넣은 편성표를 지금 과제와 짝지음
+   ① 연구과제명이 같으면 ② 약칭이 같으면 ③ 같은 구분·실에서 연구과제명이 비슷하면(가장 비슷한 것끼리) */
+const pjFullK = s => String(s || '').replace(/[\s·‧･,.'"“”‘’()\[\]<>「」『』\-–—_~:;]/g, '');
+function pjDice(a, b){
+  const big = s => { const t = pjFullK(s), m = new Map(); for (let i = 0; i < t.length - 1; i++) { const g = t.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return { m, n: Math.max(0, t.length - 1) }; };
+  const A = big(a), B = big(b); if (!A.n || !B.n) return 0;
+  let c = 0; A.m.forEach((v, g) => { c += Math.min(v, B.m.get(g) || 0); }); return 2 * c / (A.n + B.n);
+}
+/* 약칭을 바꾸거나 지울 수 있는 과제인지 — 가계부에서 만들었고, 마감 엑셀에 안 들어갔고, 그 과제 항목으로 넣은 지출·품의가 없을 때 '' (아니면 까닭) */
+function pjFreeInfo(){
+  const ms = ROOT.master || [], l2k = new Map(); ms.forEach(m => { const k = projKeyOfLabel(m[0]); if (k) l2k.set(m[0], k); });
+  const used = new Set();
+  withFund('chul', () => S.allE.forEach(e => { if ((e.p || 'chul') !== 'chul') return; const k = l2k.get(e.st ? wkLabel(e) : resolveText(e.t || '', e.ov).label); if (k) used.add(k); }));
+  return x => !x.made ? '엑셀에서 불러온 과제' : x.xl ? '마감 엑셀에 들어감' : used.has(x.key) ? '지출·품의 있음' : '';
+}
+/* 출연금 예산: eff = 지금 항목 예산, exp = 예산 표에 따로 적힌 금액 */
+function pjBudMaps(){ return withFund('chul', () => { const eff = new Map(); agg.leaf.forEach((lf, l) => eff.set(l, Number(lf.bud) || 0)); return { eff, exp: new Map(BM[YR] || []) }; }); }
+function pjAllocOf(x, eff){ return Object.values(pjLabelsOf(x)).reduce((a, l) => a + (eff.get(l) || 0), 0); }
+function pjlDiff(ex, r){
+  const d = [];
+  if (r.full && pjFullK(ex.full) !== pjFullK(r.full)) d.push('연구과제명');
+  if (r.pm && pmOf(ex.key) !== r.pm) d.push('연구책임');
+  if (r.room && ex.room !== r.room && !ex.xl) d.push('실');
+  if (r.dept && (ex.dept || '') !== r.dept) d.push('의뢰부서');
+  if (pjPlanOpen(ex) && Number(ex.plan) !== r.plan) d.push('편성액');
+  if (pjPlanOpen(ex) && r.cats) d.push('항목 금액');
+  return d;
+}
+function pjlCheck(){ return withFund('chul', pjlCheck0); }
+function pjlCheck0(){
+  const P = ((ROOT.proj && ROOT.proj.items) || []).filter(x => String(x.key).indexOf('수탁:') !== 0), ms = ROOT.master || [], BY = ROOT.baseYear || 2026, why = pjFreeInfo();
+  const rows = PJL.rows || [], mt = rows.map(() => null), how = rows.map(() => ''), taken = new Set();
+  const kindW = r => String(r.kind || '').replace(/과제$/, '');
+  /* ① 연구과제명 */
+  rows.forEach((r, i) => { const fk = pjFullK(r.full); if (!fk) return; const x = P.find(y => !taken.has(y.key) && pjFullK(y.full) === fk); if (x) { mt[i] = x; how[i] = 'full'; taken.add(x.key); } });
+  /* ② 약칭 */
+  rows.forEach((r, i) => { if (mt[i]) return; const k = pjKey('(' + kindW(r) + ') ' + pjShortClean(r.short)); const x = P.find(y => !taken.has(y.key) && y.key === k); if (x) { mt[i] = x; how[i] = 'key'; taken.add(x.key); } });
+  /* ③ 같은 구분·실에서 비슷한 연구과제명 */
+  const pairs = [];
+  rows.forEach((r, i) => { if (mt[i] || !r.full) return; P.forEach(y => { if (taken.has(y.key) || !y.full || y.kind !== r.kind || (r.room && y.room && r.room !== y.room)) return; const sc = pjDice(r.full, y.full); if (sc >= 0.5) pairs.push({ i, y, sc }); }); });
+  pairs.sort((a, b) => b.sc - a.sc).forEach(p => { if (mt[p.i] || taken.has(p.y.key)) return; mt[p.i] = p.y; how[p.i] = 'like'; taken.add(p.y.key); });
+  const seen = new Map();
+  /* 지금 과제가 아닌데 같은 이름으로 남아 있는 예산 항목(직접 만든 항목 등) */
+  const orphan = name => PCATS.some(c => { const L = name + ' ' + c; if (S.allR.some(x => x.t === 'item' && x.so === L)) return true; return ms.some(m => m[0] === L) && !P.some(y => y.key === projKeyOfLabel(L)); });
+  const out = rows.map((r, i) => {
+    const ex = mt[i], w = ex ? why(ex) : '';
+    if (ex && r.auto) r.short = pjNm(ex.name);   /* 편성표에 약칭이 없으면 지금 약칭 그대로 */
+    const kw = kindW(r), nm = pjShortClean(r.short), name = '(' + kw + ') ' + nm, key = pjKey(name);
+    let st = 'new', err = '', note = '';
     if (!r.kind) err = '구분(정책·기획·현안)을 알 수 없음';
     else if (!r.room) err = '부서(실)를 알 수 없음';
     else if (!nm) err = '약칭을 적어 주세요';
     else if (seen.has(key)) err = (seen.get(key) + 1) + '번과 약칭이 같음';
     else if (!(r.plan > 0)) err = '총 예산이 없음';
-    else if (ex && ex.kind !== r.kind) err = ex.kind + '에 같은 약칭이 있음';
-    else if (ex) st = 'upd';
-    else if (PCATS.some(c => ms.some(m => m[0] === name + ' ' + c) || S.allR.some(x => x.t === 'item' && x.so === name + ' ' + c))) err = '같은 이름의 예산 항목이 이미 있음';
+    else if (ex) {
+      if (ex.kind !== r.kind) { if (w) err = '구분이 바뀜(' + ex.kind + ' → ' + r.kind + ') — 바꿀 수 없음(' + w + ')'; else st = 'swap'; }
+      else if (ex.key !== key || ex.name !== name) {   /* 약칭이 바뀜(띄어쓰기만 달라도 이름은 맞춤) */
+        if (w) { st = pjlDiff(ex, r).length ? 'upd' : 'same'; note = '약칭은 그대로(' + w + ')'; }
+        else st = 'ren';
+      } else st = pjlDiff(ex, r).length ? 'upd' : 'same';
+    }
+    if (!err && (st === 'new' || st === 'ren' || st === 'swap') && orphan(name)) err = '같은 이름의 예산 항목이 이미 있음';
     if (nm && !seen.has(key)) seen.set(key, i);
-    return { r, i, kw, nm, name, key, ex, st: err ? 'err' : st, err, pool: pjPoolFor(r.kind) };
+    const keep = !!ex && !err && (st === 'upd' || st === 'same');
+    return { r, i, kw, nm, name, key, ex, how: how[i], why: w, note, st: err ? 'err' : st, err, pool: pjPoolFor(r.kind), fkey: keep ? ex.key : key, fname: keep ? ex.name : name };
   });
-  const pi = poolInfo('chul'), byPool = new Map();
-  out.forEach(o => { if (o.st !== 'new') return; const k = o.pool || ''; const g = byPool.get(k) || { n: 0, plan: 0, cats: 0, kinds: new Set() }; g.n++; g.plan += o.r.plan; g.cats += o.r.cats ? PCATS.reduce((a, c) => a + (o.r.cats[c] || 0), 0) : 0; g.kinds.add(o.r.kind); byPool.set(k, g); });
-  return { out, byPool, pi, BY, yrOk: YR === BY };
+  const gone = P.filter(x => x.made && !taken.has(x.key)).map(x => ({ x, why: why(x) }));
+  /* 적용한 뒤 약칭(과제 열쇠)이 겹치지 않는지 — 서로 맞바꾸거나 지우는 과제 약칭을 새 과제가 쓰는 것은 괜찮음 */
+  const fin = new Map(), addF = (k, who) => { if (!fin.has(k)) fin.set(k, []); fin.get(k).push(who); };
+  out.forEach(o => { if (o.st === 'err') { if (o.ex) addF(o.ex.key, o.ex); } else addF(o.fkey, o); });
+  P.forEach(x => { if (taken.has(x.key)) return; const g = gone.find(z => z.x === x); if (g && !g.why && PJL.del[x.key] !== false) return; addF(x.key, x); });
+  out.forEach(o => { if (o.st === 'err') return; const ws = fin.get(o.fkey) || []; if (ws.length > 1) { const ot = ws.find(z => z !== o); o.st = 'err'; o.err = '다른 과제와 약칭이 같아짐' + (ot ? '(' + (ot.name || '') + ')' : ''); } });
+  /* 풀별 확인: 편성표 합(+ 목록에 없어 남는 과제) ↔ 풀 예산 + 이미 나눈 과제 예산 */
+  const pi = poolInfo('chul'), byPool = new Map(), B = pjBudMaps();
+  const poolOf = x => (pi && (pi.items.find(it => it.label === x.pool) || pi.items.find(it => it.label === defPool(pi))) || {}).label || '';
+  const g0 = k => { if (!byPool.has(k)) byPool.set(k, { n: 0, plan: 0, cats: 0, kinds: new Set(), have: 0 }); return byPool.get(k); };
+  out.forEach(o => { if (o.st === 'err') return; const k = o.ex && o.st !== 'swap' ? poolOf(o.ex) : (o.pool || ''); const g = g0(k); g.n++; g.plan += o.r.plan; g.cats += o.r.cats && (o.st === 'new' || o.st === 'swap' || pjPlanOpen(o.ex)) ? PCATS.reduce((a, c) => a + (o.r.cats[c] || 0), 0) : 0; g.kinds.add(o.r.kind); });
+  gone.forEach(gx => { if (!gx.why && PJL.del[gx.x.key] !== false) return; const g = byPool.get(poolOf(gx.x)); if (g) g.plan += pjPlanOpen(gx.x) ? Number(gx.x.plan) || 0 : pjAllocOf(gx.x, B.eff); });
+  P.forEach(x => { if (!x.alloc) return; const g = byPool.get(poolOf(x)); if (g) g.have += pjAllocOf(x, B.eff); });
+  return { out, gone, byPool, pi, BY, yrOk: YR === BY, has: P.length };
 }
-function renderPjList(inEdit){
+/* 예산 조정 화면에서는 「목록 넣기·바꾸기」로 가는 줄만 */
+function pjListLink(){
   if (VIEW) return '';
-  const has = ((ROOT.proj && ROOT.proj.items) || []).length;
-  let h = '<' + (inEdit ? 'details' : 'div') + ' class="card box" id="pjl" style="margin-bottom:12px"' + (inEdit && (PJL.rows || PJL.err || PJL.msg) ? ' open' : '') + '>' + (inEdit ? '<summary style="cursor:pointer"><b>연구과제 목록 넣기</b> <span class="muted">— 편성표 엑셀로 과제를 한꺼번에 만들기·고치기</span></summary>' : '<h3 class="sec-h" style="font-size:15px;margin:0 0 4px">연구과제 목록 넣기</h3>') +
-    '<p class="sec-p" style="margin:6px 0 8px">부서·구분·연구과제명·연구책임·총 예산이 있는 편성표 엑셀(예: 「' + (ROOT.baseYear || BASEY) + '년 연구과제 예산 수립」)을 고르면 과제를 한꺼번에 만듭니다. 인건비·회의비·여비·수용비·조사비는 0원인 <b>항목 미정</b>으로 두고, 총 예산은 정책연구사업·기획연구사업에 그대로 둡니다. 항목 금액이 정해지면 「예산 조정」 표에 넣거나 「항목 금액 붙여넣기」로 넣으면 그만큼 풀에서 과제로 옮겨집니다. <b>약칭</b>은 예산 항목 이름(예: (정책) 약칭 회의비)과 엑셀 월말결산에 쓰입니다 — 편성표에 「약칭」 칸이 있으면 그 이름, 없으면 연구과제명에서 줄인 이름을 넣으니 아래에서 고치세요.' + (has ? ' 이미 있는 과제(같은 약칭)는 연구책임·편성액만 고칩니다(항목을 나눈 과제는 편성액 그대로).' : '') + '</p>' +
-    '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="btn" for="pjl-file" style="display:inline-flex;align-items:center;cursor:pointer">편성표 엑셀 고르기</label><input type="file" id="pjl-file" accept=".xlsx" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="연구과제 편성표 엑셀"><span class="muted">' + esc(PJL.file || '') + '</span></div>';
+  return '<div class="card box" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>연구과제 목록 넣기·바꾸기</b><span class="muted" style="flex:1;min-width:220px">편성표 엑셀로 과제를 한꺼번에 만들거나, 약칭·연구과제명이 바뀐 새 편성표로 통째로 맞춥니다</span><button class="btn sm" type="button" data-pjgo="list">열기</button></div>';
+}
+function renderPjList(tab){
+  if (VIEW) return '';
+  const BY = ROOT.baseYear || BASEY, P = ((ROOT.proj && ROOT.proj.items) || []).filter(x => String(x.key).indexOf('수탁:') !== 0), has = P.length;
+  let h = '<div class="card box" id="pjl" style="margin-bottom:12px"><h3 class="sec-h" style="font-size:15px;margin:0 0 4px">연구과제 목록 ' + (has ? '넣기·바꾸기' : '넣기') + '</h3>' +
+    '<p class="sec-p" style="margin:6px 0 8px">부서·구분·연구과제명·연구책임·총 예산이 있는 편성표 엑셀(예: 「' + BY + '년 연구과제 예산 수립」)을 고르면 과제를 한꺼번에 만듭니다. 인건비·회의비·여비·수용비·조사비는 0원인 <b>항목 미정</b>으로 두고, 총 예산은 정책연구사업·기획연구사업에 그대로 둡니다(편성표에 항목 금액 칸이 있으면 그 금액으로 나눔). <b>약칭</b>은 예산 항목 이름(예: (정책) 약칭 회의비)과 엑셀 월말결산에 쓰입니다 — 편성표에 「약칭」 칸이 있으면 그 이름, 없으면 연구과제명에서 줄인 이름을 넣으니 아래에서 고치세요.</p>';
+  if (has) {
+    const why = withFund('chul', pjFreeInfo), nf = P.filter(x => !why(x)).length;
+    h += '<p class="sec-p" style="margin:0 0 8px"><b>약칭·연구과제명이 바뀐 새 편성표를 다시 고르면</b> 지금 과제와 연구과제명으로 짝지어(없으면 약칭·비슷한 이름으로) 바뀐 것만 보여 줍니다. 「적용」을 누르면 약칭이 바뀐 과제는 약칭(예산 항목 이름)을 바꾸고, 새 과제는 만들고, 편성표에서 빠진 과제는 지웁니다(나눈 예산은 풀로 돌아감). 지출·품의가 있거나 업무 마감 엑셀에 이미 들어간 과제는 약칭을 바꾸거나 지우지 않고 연구과제명·연구책임만 고칩니다.</p>' +
+      '<p class="sec-p" style="margin:0 0 8px">지금 과제 <b>' + has + '</b>개 — 약칭을 바꾸거나 지울 수 있는 과제 <b>' + nf + '</b>개' + (nf < has ? ' · 나머지 ' + (has - nf) + '개는 지출·품의가 있거나 마감 엑셀에 들어가 약칭 그대로' : '') + '</p>';
+  }
+  h += '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="btn" for="pjl-file" style="display:inline-flex;align-items:center;cursor:pointer">편성표 엑셀 고르기</label><input type="file" id="pjl-file" accept=".xlsx" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="연구과제 편성표 엑셀"><span class="muted">' + esc(PJL.file || '') + '</span></div>';
   if (PJL.err) h += '<div class="neg" style="margin-top:8px">' + esc(PJL.err) + '</div>';
   if (PJL.msg) h += '<div style="margin-top:8px;color:var(--good)">' + PJL.msg + '</div>';
   if (PJL.rows) {
     const C = pjlCheck();
-    h += '<div class="tw" style="margin-top:10px;max-height:520px;overflow:auto"><table class="pjl-t"><thead><tr><th>#</th><th>실</th><th>구분</th><th>약칭</th><th>연구과제명</th><th>연구책임</th><th class="r">총 예산</th><th>상태</th></tr></thead><tbody>' +
-      C.out.map(o => '<tr><td class="muted">' + (o.i + 1) + '</td><td style="white-space:nowrap">' + esc(o.r.room || '?') + '</td><td style="white-space:nowrap">' + esc(o.r.kind || '?') + '</td><td><input class="field pjl-s" data-i="' + o.i + '" value="' + esc(o.r.short) + '" maxlength="30" style="height:30px;width:170px" aria-label="' + (o.i + 1) + '번 약칭"></td><td style="font-size:12.5px;min-width:220px">' + esc(o.r.full) + (o.r.dept ? '<span class="sub2">' + esc(o.r.dept) + '</span>' : '') + '</td><td style="white-space:nowrap">' + esc(o.r.pm) + '</td><td class="num">' + fmt(o.r.plan) + (o.r.cats ? '<span class="sub2">항목 금액 있음</span>' : '') + '</td><td id="pjl-st-' + o.i + '" style="white-space:nowrap">' + pjlStat(o) + '</td></tr>').join('') + '</tbody></table></div><div id="pjl-sum">' + pjlSum(C) + '</div>';
+    h += '<div class="tw" style="margin-top:10px;max-height:560px;overflow:auto"><table class="pjl-t"><thead><tr><th>#</th><th>실</th><th>구분</th><th>약칭</th><th>연구과제명</th><th>연구책임</th><th class="r">총 예산</th><th>상태</th></tr></thead><tbody>' +
+      C.out.map(o => '<tr><td class="muted">' + (o.i + 1) + '</td><td style="white-space:nowrap">' + esc(o.r.room || '?') + '</td><td style="white-space:nowrap">' + esc(o.r.kind || '?') + '</td><td><input class="field pjl-s" data-i="' + o.i + '" value="' + esc(o.r.short) + '" maxlength="30" style="height:30px;width:170px" aria-label="' + (o.i + 1) + '번 약칭"></td><td style="font-size:12.5px;min-width:220px">' + esc(o.r.full) + (o.r.dept ? '<span class="sub2">' + esc(o.r.dept) + '</span>' : '') + '</td><td style="white-space:nowrap">' + esc(o.r.pm) + '</td><td class="num">' + fmt(o.r.plan) + (o.r.cats ? '<span class="sub2">항목 금액 있음</span>' : '') + '</td><td id="pjl-st-' + o.i + '" style="min-width:170px">' + pjlStat(o) + '</td></tr>').join('') +
+      '</tbody></table></div><div id="pjl-gone">' + pjlGone(C) + '</div><div id="pjl-sum">' + pjlSum(C) + '</div>';
   }
-  return h + '</' + (inEdit ? 'details' : 'div') + '>';
+  return h + '</div>';
 }
-function pjlStat(o){ return o.st === 'err' ? '<span class="neg">' + esc(o.err) + '</span>' : o.st === 'upd' ? '<span class="muted">이미 있음 → 연구책임·편성액 고침</span>' : '<span style="color:var(--good)">새로 만듦</span>'; }
+function pjlStat(o){
+  const ch = o.ex && o.st !== 'err' ? pjlDiff(o.ex, o.r) : [], chs = ch.length ? ch.join('·') + ' 고침' : '', pair = o.ex && o.how === 'like' ? '<span class="sub2">짝: ' + esc(o.ex.full || o.ex.name) + '</span>' : '';
+  if (o.st === 'err') return '<span class="neg">' + esc(o.err) + '</span>';
+  if (o.st === 'new') return '<span style="color:var(--good)">새로 만듦</span>';
+  if (o.st === 'swap') return '<span style="color:var(--warn)">구분이 바뀜 — 「' + esc(o.ex.name) + '」 지우고 새로 만듦</span>' + pair;
+  if (o.st === 'ren') return '<span style="color:var(--accent)">약칭 바꿈</span> <span class="muted">「' + esc(pjNm(o.ex.name)) + '」에서</span>' + (chs ? '<span class="sub2">' + esc(chs) + '</span>' : '') + pair;
+  if (o.st === 'same') return '<span class="muted">그대로</span>' + (o.note ? '<span class="sub2">' + esc(o.note) + '</span>' : '') + pair;
+  return '<span>이미 있음 → ' + esc(chs || '고칠 것 없음') + '</span>' + (o.note ? '<span class="sub2">' + esc(o.note) + '</span>' : '') + pair;
+}
+function pjlGone(C){
+  if (!C.gone.length) return '';
+  return '<div class="card box" style="margin-top:10px;padding:10px 12px"><b>편성표에 없는 지금 과제 ' + C.gone.length + '개</b><div class="muted" style="font-size:12.5px;margin:2px 0 6px">체크한 과제는 「적용」 때 지웁니다 — 나눈 예산이 있으면 풀로 돌아갑니다.</div>' +
+    C.gone.map(g => '<div class="row" style="gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">' + (g.why ? '<span class="chip">남김</span>' : '<label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" class="pjl-g" data-k="' + esc(g.x.key) + '"' + (PJL.del[g.x.key] === false ? '' : ' checked') + '> 지움</label>') + '<span>' + esc(g.x.name) + '</span><span class="muted" style="font-size:12.5px">' + esc(g.x.room || '') + (g.x.full ? ' · ' + esc(g.x.full) : '') + (g.why ? ' — 지우지 않음(' + esc(g.why) + ')' : '') + '</span></div>').join('') + '</div>';
+}
 function pjlSum(C){
-  const nN = C.out.filter(o => o.st === 'new').length, nU = C.out.filter(o => o.st === 'upd').length, nE = C.out.filter(o => o.st === 'err').length;
+  const cnt = k => C.out.filter(o => o.st === k).length, nN = cnt('new') + cnt('swap'), nR = cnt('ren'), nU = cnt('upd'), nE = cnt('err'), nD = C.gone.filter(g => !g.why && PJL.del[g.x.key] !== false).length;
   let h = '<div style="margin-top:8px">';
   C.byPool.forEach((g, pl) => {
     const it = C.pi && C.pi.items.find(i => i.label === pl), kinds = Array.from(g.kinds).join('·');
     if (!pl || !it) { h += '<div class="neg">' + esc(kinds) + ' ' + g.n + '개 ' + fmt(g.plan) + '원 — 옮겨 올 풀(연구용역비)을 찾지 못했습니다</div>'; return; }
-    const d = g.plan - it.bud;
-    h += '<div>' + esc(kinds) + ' <b>' + g.n + '</b>개 편성 <b>' + fmt(g.plan) + '</b>원 — ' + esc(shLab(pl)) + ' ' + fmt(it.bud) + '원' + (d === 0 ? ' <span style="color:var(--good)">과 같음 ✓</span>' : ' <span style="color:var(--warn)">보다 ' + fmt(Math.abs(d)) + '원 ' + (d > 0 ? '많음 (항목을 다 나누면 풀이 모자람)' : '적음 (다 나눠도 풀에 남음)') + '</span>') + (g.cats ? ' · 항목 금액 ' + fmt(g.cats) + '원은 바로 옮김' : '') + '</div>';
+    const cap = it.bud + g.have, d = g.plan - cap;
+    h += '<div>' + esc(kinds) + ' <b>' + g.n + '</b>개 편성 <b>' + fmt(g.plan) + '</b>원 — ' + esc(shLab(pl)) + ' ' + fmt(cap) + '원' + (g.have ? '(풀 ' + fmt(it.bud) + ' + 나눈 과제 ' + fmt(g.have) + ')' : '') + (d === 0 ? ' <span style="color:var(--good)">과 같음 ✓</span>' : ' <span style="color:var(--warn)">보다 ' + fmt(Math.abs(d)) + '원 ' + (d > 0 ? '많음 (항목을 다 나누면 풀이 모자람)' : '적음 (다 나눠도 풀에 남음)') + '</span>') + (g.cats ? ' · 항목 금액 ' + fmt(g.cats) + '원은 바로 옮김' : '') + '</div>';
   });
   if (!C.yrOk) h += '<div class="neg">' + C.BY + '년을 보고 있을 때 넣을 수 있습니다 (지금 ' + YR + '년)</div>';
-  const can = C.yrOk && (nN || nU) && !nE;
-  h += '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" id="pjl-go"' + (can ? '' : ' disabled') + '>' + (nN ? '과제 ' + nN + '개 만들기' : '') + (nN && nU ? ' · ' : '') + (nU ? nU + '개 고치기' : '') + (!nN && !nU ? '넣을 과제 없음' : '') + '</button>' + (nE ? '<span class="neg">약칭·구분·부서를 고친 줄이 ' + nE + '개 남았습니다</span>' : '<span class="muted">항목은 모두 0원(항목 미정)으로 만들어집니다' + (C.out.some(o => o.r.cats) ? '(편성표에 항목 금액이 있는 과제는 그 금액으로)' : '') + '.</span>') + '</div></div>';
+  const parts = []; if (nN) parts.push('새로 ' + nN + '개'); if (nR) parts.push('약칭 바꿈 ' + nR + '개'); if (nU) parts.push('고침 ' + nU + '개'); if (nD) parts.push('지움 ' + nD + '개');
+  const can = C.yrOk && parts.length && !nE;
+  h += '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" id="pjl-go"' + (can ? '' : ' disabled') + '>' + (parts.length ? (C.has ? '적용 — ' + parts.join(' · ') : '과제 ' + nN + '개 만들기') : '바뀐 것 없음') + '</button>' +
+    (nE ? '<span class="neg">약칭·구분·부서를 고칠 줄이 ' + nE + '개 남았습니다</span>' : '<span class="muted">' + (nN ? '새 과제의 항목은 0원(항목 미정)으로 만들어집니다' + (C.out.some(o => o.r.cats) ? '(편성표에 항목 금액이 있는 과제는 그 금액으로)' : '') + '. ' : '') + (nR ? '약칭을 바꾸면 그 과제의 예산 항목 이름(예: (정책) 약칭 회의비)도 함께 바뀝니다.' : '') + '</span>') + '</div></div>';
   return h;
 }
-function pjlLive(){ if (!PJL.rows) return; const C = pjlCheck(); C.out.forEach(o => { const el = document.getElementById('pjl-st-' + o.i); if (el) el.innerHTML = pjlStat(o); }); const sm = $('#pjl-sum'); if (sm) sm.innerHTML = pjlSum(C); }
+function pjlLive(){ if (!PJL.rows) return; const C = pjlCheck(); C.out.forEach(o => { const el = document.getElementById('pjl-st-' + o.i); if (el) el.innerHTML = pjlStat(o); }); const gn = $('#pjl-gone'); if (gn) gn.innerHTML = pjlGone(C); const sm = $('#pjl-sum'); if (sm) sm.innerHTML = pjlSum(C); }
+/* v6.9.5: 편성표로 과제 만들기·고치기·약칭 바꾸기·지우기를 한 번에 — 무엇을 바꿀지 먼저 계산 */
+function pjlPlan(C){
+  const BY = C.BY, today = todayS(), ms0 = ROOT.master || [], tp = ms0.find(m => /^207-01/.test(m[0])), dae = tp ? tp[1] : '연구사업운영', jung = tp ? tp[2] : '연구용역비';
+  const B = pjBudMaps(), pi = C.pi, has = l => ms0.some(m => m[0] === l);
+  const poolOf = x => (pi && (pi.items.find(it => it.label === x.pool) || pi.items.find(it => it.label === defPool(pi))) || {}).label || '';
+  const add = C.out.filter(o => o.st === 'new' || o.st === 'swap'), ren = C.out.filter(o => o.st === 'ren'), upd = C.out.filter(o => o.st === 'upd' || o.st === 'ren' || o.st === 'same');
+  const swapOld = C.out.filter(o => o.st === 'swap').map(o => o.ex), dels = C.gone.filter(g => !g.why && PJL.del[g.x.key] !== false).map(g => g.x).concat(swapOld);
+  const set = new Map(), delB = new Set(), delM = new Set(), delta = new Map(), logs = [], lmap = new Map(), kmap = new Map(), alloc = new Set();
+  const addD = (pl, v) => { if (pl && v) delta.set(pl, (delta.get(pl) || 0) + v); };
+  /* 지움: 과제 항목을 빼고 나눈 예산은 풀로 */
+  dels.forEach(x => { const ls = Object.values(pjLabelsOf(x)).filter(has); let back = 0; ls.forEach(l => { back += B.eff.get(l) || 0; delB.add(l); delM.add(l); }); const pl = poolOf(x); addD(pl, back); if (back) logs.push({ kind: 'xfer', from: x.name, to: pl, a: back, memo: '연구과제 목록 바꾸기(과제 지움)' }); });
+  /* 약칭 바꿈: 항목 이름과 그 예산을 새 이름으로 */
+  ren.forEach(o => { const L = pjLabelsOf(o.ex); PCATS.forEach(c => { const ol = L[c], nl = o.name + ' ' + c; if (!has(ol)) return; lmap.set(ol, nl); if (B.exp.has(ol)) { set.set(nl, B.exp.get(ol)); delB.add(ol); } }); kmap.set(o.ex.key, { key: o.key, name: o.name }); });
+  /* 항목 금액: 새 과제와 아직 항목 미정인 과제는 편성표 금액으로 나눔(풀에서 옮김) */
+  C.out.forEach(o => {
+    if (!o.r.cats || o.st === 'err') return;
+    const fresh = o.st === 'new' || o.st === 'swap'; if (!fresh && !pjPlanOpen(o.ex)) return;
+    const L = fresh || o.st === 'ren' ? null : pjLabelsOf(o.ex); let sum = 0;
+    PCATS.forEach(c => { const v = Math.round(o.r.cats[c] || 0); if (!v) return; set.set(L ? L[c] : o.name + ' ' + c, v); sum += v; });
+    if (!sum) return;
+    const pl = fresh ? o.pool : poolOf(o.ex); addD(pl, -sum); alloc.add(o.i); logs.push({ kind: 'xfer', from: pl, to: o.fname, a: sum, memo: '연구과제 목록(항목 금액)' });
+  });
+  for (const [pl, dv] of delta) { if (!dv) continue; const it = pi && pi.items.find(i => i.label === pl); if (!it) return { err: '풀 「' + shLab(pl) + '」을 찾지 못했습니다' }; const nb = it.bud + dv; if (nb < 0) return { err: '「' + shLab(pl) + '」 풀 예산이 ' + fmt(-nb) + '원 모자라 항목 금액을 옮길 수 없습니다' }; set.set(pl, nb); }
+  const items = add.map(o => Object.assign({ room: o.r.room, kind: o.r.kind, name: o.name, key: o.key, bud: o.r.plan, note: '', made: today, pool: o.pool, plan: o.r.plan, full: o.r.full, dept: o.r.dept || '' }, alloc.has(o.i) ? { alloc: today } : {}));
+  const mrows = []; add.forEach(o => PCATS.forEach(c => { const l = o.name + ' ' + c; mrows.push([l, dae, jung, 0, 0, l.replace(/\s+/g, '')]); }));
+  const pmSet = {}; C.out.forEach(o => { if (o.st !== 'err' && o.r.pm) pmSet[o.fkey] = o.r.pm; });
+  const updBy = new Map(); upd.forEach(o => updBy.set(o.fkey, o));
+  const updOne = y => { const o = updBy.get(y.key); if (!o) return; if (o.r.full) y.full = o.r.full; if (o.r.dept) y.dept = o.r.dept; if (!y.xl && o.r.room) y.room = o.r.room; if (pjPlanOpen(y)) { y.plan = o.r.plan; y.bud = o.r.plan; } if (alloc.has(o.i)) y.alloc = today; };
+  const nUpd = C.out.filter(o => o.st === 'upd').length, nDel = dels.length - swapOld.length;
+  return { n: add.length + ren.length + nUpd + nDel, items, mrows, pmSet, set, delB, delM, logs, lmap, kmap, updOne, delKeys: new Set(dels.map(x => x.key)), nAdd: add.length, nRen: ren.length, nUpd, nDel };
+}
 async function pjlMake(){
   if (guardFile()) return;
   if (S.mode !== 'file') { toast('장부 파일을 연결한 뒤에 넣을 수 있습니다'); return; }
   const C = pjlCheck(); if (!C.yrOk) { toast(C.BY + '년을 보고 있을 때 넣을 수 있습니다'); return; }
   if (C.out.some(o => o.st === 'err')) { toast('빨간 줄을 먼저 고쳐 주세요'); return; }
-  const add = C.out.filter(o => o.st === 'new'), upd = C.out.filter(o => o.st === 'upd'); if (!add.length && !upd.length) return;
-  const BY = C.BY, today = todayS(), tp = (ROOT.master || []).find(m => /^207-01/.test(m[0])), dae = tp ? tp[1] : '연구사업운영', jung = tp ? tp[2] : '연구용역비';
-  /* 편성표에 항목 금액이 있으면 그 금액으로 바로 나눔(풀에서 옮김) */
-  const pi = C.pi, set = new Map(), take = new Map();
-  add.forEach(o => { if (!o.r.cats) return; let sum = 0; PCATS.forEach(c => { const v = Math.round(o.r.cats[c] || 0); if (v) { set.set(o.name + ' ' + c, v); sum += v; } }); if (sum && o.pool) take.set(o.pool, (take.get(o.pool) || 0) + sum); });
-  for (const [pl, a] of take) { const it = pi && pi.items.find(i => i.label === pl); if (!it || it.bud < a) { toast('「' + shLab(pl) + '」 풀 예산이 모자라 항목 금액을 옮길 수 없습니다'); return; } set.set(pl, it.bud - a); }
-  const items = add.map(o => Object.assign({ room: o.r.room, kind: o.r.kind, name: o.name, key: o.key, bud: o.r.plan, note: '', made: today, pool: o.pool, plan: o.r.plan, full: o.r.full, dept: o.r.dept || '' }, o.r.cats && PCATS.some(c => o.r.cats[c] > 0) ? { alloc: today } : {}));
-  const mrows = []; add.forEach(o => PCATS.forEach(c => { const l = o.name + ' ' + c; mrows.push([l, dae, jung, 0, 0, l.replace(/\s+/g, '')]); }));
-  const pmSet = {}; add.concat(upd).forEach(o => { if (o.r.pm) pmSet[o.key] = o.r.pm; });
-  const updOne = y => { const o = upd.find(z => z.key === y.key); if (!o) return; y.full = o.r.full; if (o.r.dept) y.dept = o.r.dept; if (pjPlanOpen(y)) { y.plan = o.r.plan; y.bud = o.r.plan; } };
+  const A = pjlPlan(C); if (A.err) { toast(A.err); return; } if (!A.n) { toast('바뀐 것이 없습니다'); return; }
+  const BY = C.BY, go = $('#pjl-go'); if (go) go.disabled = true;
   const ins = (arr, it) => { let pos = -1; arr.forEach((x, i) => { if (x.room === it.room && x.kind === it.kind) pos = i; }); if (pos < 0) arr.forEach((x, i) => { if (x.room === it.room) pos = i; }); arr.splice(pos < 0 ? arr.length : pos + 1, 0, Object.assign({}, it)); };
-  const logs = Array.from(take).map(([pl, a], i) => ({ id: uid(), ts: Date.now() + i, kind: 'xfer', from: pl, to: '과제 ' + add.filter(o => o.pool === pl && o.r.cats).length + '개', a, memo: '연구과제 목록 넣기(항목 금액)' }));
-  /* 화면(메모리) 먼저 */
-  const proj0 = ROOT.proj, p0 = ROOT.proj ? ROOT.proj.items.map(x => Object.assign({}, x)) : null, m0 = (ROOT.master || []).slice(), pm0 = ROOT.pm;
-  if (!ROOT.proj || !Array.isArray(ROOT.proj.items)) ROOT.proj = { sheet: BY + ' 연구과제별 집행현황', yr: BY, items: [] };
-  items.forEach(it => ins(ROOT.proj.items, it)); ROOT.proj.items.forEach(updOne);
-  mrows.forEach(r => { if (!ROOT.master.some(m => m[0] === r[0])) ROOT.master.push(r.slice()); });
-  if (Object.keys(pmSet).length) ROOT.pm = Object.assign({}, pmMap(), pmSet);
-  baseRefresh();
-  const ok = await Store._file(d => {
-    const b = d.base; if (!b) return;
+  /* 연구책임·완료 표시: 지운 과제는 빼고, 약칭 바꾼 과제는 새 열쇠로(서로 맞바꿔도 되게 원래 값에서 옮김) */
+  const rk = o => { const n = {}; Object.keys(o).forEach(k => { if (!A.delKeys.has(k) && !A.kmap.has(k)) n[k] = o[k]; }); A.kmap.forEach((r, k) => { if (Object.prototype.hasOwnProperty.call(o, k)) n[r.key] = o[k]; }); return n; };
+  /* 장부(base)에 똑같이 적용 — 화면(메모리)과 파일 */
+  const T = b => {
     if (!b.proj || !Array.isArray(b.proj.items)) b.proj = { sheet: BY + ' 연구과제별 집행현황', yr: BY, items: [] };
     if (!Array.isArray(b.master)) b.master = [];
-    items.forEach(it => { if (!b.proj.items.some(x => x.key === it.key)) ins(b.proj.items, it); });
-    b.proj.items.forEach(updOne);
-    mrows.forEach(r => { if (!b.master.some(m => m[0] === r[0])) b.master.push(r.slice()); });
-    if (Object.keys(pmSet).length) b.pm = Object.assign({}, b.pm || {}, pmSet);
-    if (set.size) { budPut(d, 'chul', YR, set, logs[0] || null); logs.slice(1).forEach(lg => budPut(d, 'chul', YR, new Map(), lg)); }
+    const its = b.proj.items, ms = b.master;
+    for (let j = ms.length - 1; j >= 0; j--) if (A.delM.has(ms[j][0])) ms.splice(j, 1);
+    for (let j = its.length - 1; j >= 0; j--) if (A.delKeys.has(its[j].key)) its.splice(j, 1);
+    if (A.lmap.size) { ms.forEach(m => { const n = A.lmap.get(m[0]); if (n) { m[0] = n; m[5] = n.replace(/\s+/g, ''); } }); ['learned', 'lkw'].forEach(k => { if (Array.isArray(b[k])) b[k].forEach(r => { const n = A.lmap.get(r[1]); if (n) r[1] = n; }); }); }
+    its.forEach(y => { const r = A.kmap.get(y.key); if (r) { y.name = r.name; y.key = r.key; } });
+    if (b.pm) b.pm = rk(b.pm); if (b.pdone) b.pdone = rk(b.pdone);
+    A.items.forEach(it => { if (!its.some(x => x.key === it.key)) ins(its, it); });
+    A.mrows.forEach(r => { if (!ms.some(m => m[0] === r[0])) ms.push(r.slice()); });
+    its.forEach(A.updOne);
+    if (Object.keys(A.pmSet).length) b.pm = Object.assign({}, b.pm || {}, A.pmSet);
+  };
+  /* 화면(메모리) 먼저 — 저장 못 하면 되돌림 */
+  const bk = { proj: ROOT.proj ? { o: ROOT.proj, items: ROOT.proj.items.map(x => Object.assign({}, x)) } : null, master: (ROOT.master || []).map(m => m.slice()), pm: ROOT.pm, pdone: ROOT.pdone,
+    learned: A.lmap.size && Array.isArray(ROOT.learned) ? ROOT.learned.map(r => r.slice()) : null, lkw: A.lmap.size && Array.isArray(ROOT.lkw) ? ROOT.lkw.map(r => r.slice()) : null };
+  T(ROOT); baseRefresh();
+  const ok = await Store._file(d => {
+    const b = d.base; if (!b) return;
+    T(b);
+    const lg = A.logs.map((x, i) => Object.assign({ id: uid(), ts: Date.now() + i }, x));
+    budPut(d, 'chul', YR, A.set, lg[0] || null, Array.from(A.delB)); lg.slice(1).forEach(x => budPut(d, 'chul', YR, new Map(), x));
+    if (A.lmap.size) {
+      (d.rules || []).forEach(r => { ['label', 'so'].forEach(k => { const n = A.lmap.get(r[k]); if (n) r[k] = n; }); });
+      (d.budgets || []).forEach(bg => { if ((bg.p || 'chul') === 'chul' && Array.isArray(bg.chu)) bg.chu.forEach(c => { const n = A.lmap.get(c[0]); if (n) c[0] = n; }); });
+    }
   });
-  if (ok === false) { ROOT.proj = proj0; if (proj0 && p0) { proj0.items.length = 0; p0.forEach(x => proj0.items.push(x)); } ROOT.master.length = 0; m0.forEach(m => ROOT.master.push(m)); ROOT.pm = pm0; baseRefresh(); Store.emit(); toast('저장하지 못했습니다. 장부 파일 연결을 확인해 주세요'); return; }
-  if (Object.keys(pmSet).length) pmSum();
-  PJL.rows = null; PJL.msg = (add.length ? '과제 ' + add.length + '개를 만들었습니다' : '') + (add.length && upd.length ? ' · ' : '') + (upd.length ? upd.length + '개를 고쳤습니다' : '') + '. 항목 금액이 정해지면 예산 조정 표나 「항목 금액 붙여넣기」로 넣으세요.';
+  if (ok === false) {
+    if (bk.proj) { ROOT.proj = bk.proj.o; ROOT.proj.items.length = 0; bk.proj.items.forEach(x => ROOT.proj.items.push(x)); } else ROOT.proj = null;
+    ROOT.master.length = 0; bk.master.forEach(m => ROOT.master.push(m)); ROOT.pm = bk.pm; ROOT.pdone = bk.pdone;
+    if (bk.learned) { ROOT.learned.length = 0; bk.learned.forEach(r => ROOT.learned.push(r)); } if (bk.lkw) { ROOT.lkw.length = 0; bk.lkw.forEach(r => ROOT.lkw.push(r)); }
+    baseRefresh(); Store.emit(); if (go) go.disabled = false; toast('저장하지 못했습니다. 장부 파일 연결을 확인해 주세요'); return;
+  }
+  pmSum();
+  const parts = []; if (A.nAdd) parts.push('새 과제 ' + A.nAdd + '개'); if (A.nRen) parts.push('약칭 바꿈 ' + A.nRen + '개'); if (A.nUpd) parts.push('고침 ' + A.nUpd + '개'); if (A.nDel) parts.push('지움 ' + A.nDel + '개');
+  PJL.rows = null; PJL.del = {}; PJL.msg = parts.join(' · ') + '를 반영했습니다.' + (A.nAdd ? ' 항목 금액이 정해지면 예산 조정 표나 「항목 금액 붙여넣기」로 넣으세요.' : '');
   baseRefresh(); Store.emit(); renderProj();
-  toast(PJL.msg);
+  toast(parts.join(' · ') + ' — 반영했습니다');
 }
 function xpStructSpec(){
   const P = ((ROOT.proj && ROOT.proj.items) || []).filter(x => x.made); if (!P.length) return null;
@@ -5737,6 +5951,7 @@ function exportProj(){
 function wirePj(){
   $('#pj-m-view').addEventListener('click', () => { PJ.mode = 'view'; renderProj(); });
   $('#pj-m-edit').addEventListener('click', () => { PJ.mode = 'edit'; renderProj(); });
+  { const ml = $('#pj-m-list'); if (ml) ml.addEventListener('click', () => { PJ.mode = 'list'; renderProj(); }); }
   $('#pj-body').addEventListener('input', e => {
     const t = e.target;
     if (t.classList.contains('pj-in')) pjRowCalc(t.closest('tr'));
@@ -5749,6 +5964,7 @@ function wirePj(){
     if (e.target.classList.contains('pj-poolsel')) { PJ.pool[e.target.dataset.p] = e.target.value; document.querySelectorAll('#pj-body tr[data-pjrow]').forEach(pjRowCalc); PJN.pi = null; pjnLive(); }
     if (e.target.id === 'pjn-room') PJN.room = e.target.value;
     if (e.target.id === 'pjl-file') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pjlRead(f); }
+    if (e.target.classList.contains('pjl-g')) { PJL.del[e.target.dataset.k] = e.target.checked; pjlLive(); }
   });
   $('#pj-room').addEventListener('change', e => { PJ.room = e.target.value; renderProj(); });
   $('#pj-kind').addEventListener('change', e => { PJ.kind = e.target.value; renderProj(); });
@@ -5759,6 +5975,7 @@ function wirePj(){
     if (e.target.closest('.pjd')) return;
     if (e.target.closest('#pjn-go')) { pjnCreate(); return; }
     if (e.target.closest('#pjl-go')) { pjlMake(); return; }
+    { const pg = e.target.closest('[data-pjgo]'); if (pg) { PJ.mode = pg.dataset.pjgo; renderProj(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; } }
     if (e.target.closest('#pjp-fill')) { pjPasteFill(); return; }
     if (e.target.closest('#pjp-save')) { pjPasteSave(); return; }
     const pdl = e.target.closest('[data-pjdel]'); if (pdl) { pjnDelAsk(pdl.dataset.pjdel); return; }
@@ -6504,7 +6721,7 @@ function pickSheet(kind){
   });
   return best;
 }
-const CODE_DJ = { '202-03': ['국외여비', '국외업무여비'], '101': ['인건비', '보수'], '104': ['인건비', '기간제근로자보수'], '107': ['퇴직급여', '퇴직급여'], '109': ['평가급', '평가급'], '201': ['일반운영비', '사무관리비'], '202': ['국내여비', '국내여비'], '203': ['업무추진비', '업무추진비'], '204': ['직무수행경비', '직급보조비'], '207': ['연구사업운영', '연구용역비'], '213': ['교육훈련비', '교육훈련비'], '217': ['관서업무비', '정원가산업무추진비'], '220': ['위탁관리비', '위탁관리비'], '304': ['사회보험부담금', '사회보험부담금'], '320': ['기타협의체등부담금', '기타협의체등부담금'], '405': ['자산취득비', '자산취득비'], '671': ['정기예금 예치', '정기예금 예치'], '801': ['예비비', '예비비'] };
+const CODE_DJ = { '202-03': ['국외여비', '국외업무여비'], '101': ['인건비', '보수'], '104': ['인건비', '기간제근로자보수'], '107': ['퇴직급여', '퇴직급여'], '109': ['평가급', '평가급'], '201': ['일반운영비', '사무관리비'], '202': ['국내여비', '국내여비'], '203': ['업무추진비', '업무추진비'], '204': ['직무수행경비', '직급보조비'], '207-02': ['연구개발비', '전산개발비'], '207': ['연구사업운영', '연구용역비'], '213': ['교육훈련비', '교육훈련비'], '217': ['관서업무비', '정원가산업무추진비'], '220': ['위탁관리비', '위탁관리비'], '304': ['사회보험부담금', '사회보험부담금'], '320': ['기타협의체등부담금', '기타협의체등부담금'], '405': ['자산취득비', '자산취득비'], '671': ['정기예금 예치', '정기예금 예치'], '801': ['예비비', '예비비'] };
 const SUB_DJ = { '101-01': '보수', '101-04': '기간제근로자보수', '201-01': '사무관리비', '201-02': '공공운영비', '201-15': '복리후생비', '201-16': '광고선전비', '204-01': '직급보조비', '204-2': '특정업무경비', '217-02': '부서업무추진비' };
 function codeDJ(label, so, dae0){
   const t = String(label).trim();
@@ -6721,7 +6938,8 @@ function nyLabel(it){
 }
 function nyDJ(it, label, sib){
   const s0 = sib && sib.get(it.code); if (s0) return s0;   /* v6.6: 작년 같은 코드 항목과 같은 대·중분류 */
-  if (/^207/.test(it.code)) return ['연구사업운영', it.sekN || it.mokN || '연구용역비'];
+  if (/^207(-0?1)?$/.test(it.code)) return ['연구사업운영', it.sekN || '연구용역비'];
+  if (/^207/.test(it.code)) return [it.mokN || '연구개발비', it.sekN || it.mokN || '연구개발비'];   /* v6.9.5: 207-02 전산개발비 등은 목(연구개발비) › 세목 */
   if (/^예비비/.test(it.secC) || /^801/.test(it.code)) return ['예비비', '예비비'];
   const dj = codeDJ(label, it.name, '');
   return dj[0] === (FTITLE[IMP.fund] || '기타') || dj[0] === '기타' ? [it.mokN || '기타', it.sekN || it.mokN || '기타'] : dj;
@@ -6821,19 +7039,19 @@ async function nyMake(){
     noteChul: '<ul><li>' + esc(R.file) + '의 「' + esc(f.sheet) + '」로 만든 ' + R.year + '년 장부입니다 (' + new Date().toLocaleDateString('ko-KR') + '). 항목 ' + f.master.length + '개, 예산 합계 ' + fmt(f.sumY) + '원.</li><li>전년도 항목과 짝이 맞는 ' + f.nPair + '개는 전년도 이름을 그대로 써서 자동 분류를 이어받았습니다.</li><li>' + R.year + '년 지출은 1월분부터 이 가계부에 입력합니다.</li></ul>'
   });
   const chul = R.funds.find(f => f.fund === 'chul');
-  const base = Object.assign({}, ROOT, chul ? mkF(chul) : { master: [], basem: {}, cash: [], learned: [], lkw: [], baseYear: R.year, cut: 0, pool: null, src: null, noteChul: '' }, { ver: Date.now(), proj: null });
+  const base = Object.assign({}, ROOT, chul ? mkF(chul) : { master: [], basem: {}, cash: [], learned: [], lkw: [], baseYear: R.year, cut: 0, pool: null, src: null, noteChul: '' }, { ver: Date.now(), proj: null, pm: {}, pdone: {} });
   base.xf = {}; R.funds.filter(f => f.fund !== 'chul').forEach(f => { base.xf[f.fund] = mkF(f); });
   const keep = { h: FS.h, name: FS.name, salt: FS.salt, mod: FS.mod, at: FS.at, err: FS.err };
   let okW = false;
   try {
     FS.h = newH; FS.name = newH.name; FS.salt = null;
-    await fsWrite({ rev: 0, base, entries: [], rules: nyRules(), budgets: [], years: [R.year], gh: cur.gh || null });
+    await fsWrite({ rev: 0, base, entries: [], rules: nyRules(), budgets: [], years: [R.year], gh: cur.gh ? (() => { const g = Object.assign({}, cur.gh); delete g.close; return g; })() : null });
     okW = true;
   } catch(err){ okW = false; }
   finally { Object.assign(FS, keep); }   /* 이 화면은 계속 지금 장부에 저장되게 되돌림 */
   if (!okW) { $('#ny-go').disabled = false; toast('새 장부 파일을 저장하지 못했습니다. 다른 폴더를 골라 보세요'); return; }
   try { await idbSet(newH); } catch(e){}
-  $('#ny-out').innerHTML = '<div class="imp-sum"><b>' + R.year + '년 장부를 만들었습니다 — ' + esc(newH.name) + '</b><br>다시 열면 새 장부가 열립니다(비밀번호는 지금과 같음). ' + BASEY + '년 장부는 잠금 화면의 「다른 파일」로 언제든 열 수 있습니다.' + (R.year > new Date().getFullYear() ? ' 팀 화면(GitHub)에는 ' + R.year + '년 1월부터 새 장부가 자동으로 올라갑니다. 그 전에는 ' + BASEY + '년 장부 기준 그대로입니다.' : '') + '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="location.reload()">' + R.year + '년 장부 열기</button></div><div class="muted" style="margin-top:6px">새 장부를 연 뒤 「관리 → 설정 → 엑셀에서 장부 불러오기」에서 ' + R.year + '년 빈 예산집행현황 엑셀(출연금·이월출연금)을 고르면 원본으로 연결되어 업무 마감 갱신본도 받을 수 있습니다.</div></div>';
+  $('#ny-out').innerHTML = '<div class="imp-sum"><b>' + R.year + '년 장부를 만들었습니다 — ' + esc(newH.name) + '</b><br>다시 열면 새 장부가 열립니다(비밀번호는 지금과 같음). ' + BASEY + '년 장부는 잠금 화면의 「다른 파일」로 언제든 열 수 있습니다.' + (cur.gh ? ' 팀원 화면(GitHub)에는 새 장부를 열면 ' + R.year + '년 자료로 따로 올라가, 팀원이 화면 위 연도 칸에서 ' + BASEY + '년·' + R.year + '년을 골라 봅니다.' : '') + '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="location.reload()">' + R.year + '년 장부 열기</button></div><div class="muted" style="margin-top:6px">새 장부를 연 뒤 「관리 → 설정 → 엑셀에서 장부 불러오기」에서 ' + R.year + '년 빈 예산집행현황 엑셀(출연금·이월출연금)을 고르면 원본으로 연결되어 업무 마감 갱신본도 받을 수 있습니다.</div></div>';
 }
 
 function renderImport(){
@@ -9142,9 +9360,9 @@ Store.on(schedule);
 renderLedger(); renderPreview();
 setPart(FUND3.indexOf(lsGet('ccg:part')) >= 0 ? lsGet('ccg:part') : 'chul'); setTab(BOOT && BOOT.setup ? 'backup' : 'all');
 if (BOOT && BOOT.setup) { $('#app-h1').textContent = '새 장부 만들기'; $('#app-sub').textContent = '용인시정연구원 · 원본 엑셀로 장부 파일을 만듭니다'; }
-Store.init().then(() => { schedule(); shInit();
+Store.init().then(() => { schedule(); shInit(); if (!VIEW) setTimeout(() => { openFix().catch(e => console.error(e)); }, 1200);
   if (VIEW) { let vs = null; try { vs = JSON.parse(sessionStorage.getItem('ccg:vstate') || 'null'); sessionStorage.removeItem('ccg:vstate'); } catch(e){}
-    if (vs) { if (vs.y && vs.y !== YR) setYear(vs.y); if (vs.tab === 'overview' && FUND3.indexOf(vs.p) >= 0) { tab = 'overview'; setPart(vs.p); } else if (['all', 'proj', 'rp', 'fc'].indexOf(vs.tab) >= 0) setTab(vs.tab); } }
+    if (vs) { if (vs.y && vs.y !== YR && !VYS) setYear(vs.y); if (vs.tab === 'overview' && FUND3.indexOf(vs.p) >= 0) { tab = 'overview'; setPart(vs.p); } else if (['all', 'proj', 'rp', 'fc'].indexOf(vs.tab) >= 0) setTab(vs.tab); } }
 });
 (async () => { try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch(e){ dl = null; } if (dl) { $('#l-csv').hidden = false; $('#b-csv').hidden = false; $('#pr-xl').hidden = false; const bx = $('#bk-xl'); if (bx) bx.hidden = false; } })();
 }
