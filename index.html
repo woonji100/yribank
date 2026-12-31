@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ex-rrn{filter:blur(4px);transition:filter .15s}.ex-rrn:hover,.ex-rrn:focus{filter:none}.ex-t td{vertical-align:top}.ex-iss{color:var(--crit);font-size:12px;min-width:120px}.cell-in.hand{border-color:var(--accent);background:#fff7dc}.ex-cands{max-height:250px;overflow:auto}
 .wk-sub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px}.wk-sub .chip{cursor:pointer;font-size:12px}.wk-acts{display:flex;flex-direction:column;gap:6px;min-width:112px}.wk-acts>.btn{width:100%}.wk-sec{display:flex;gap:4px}.wk-sec .btn{flex:1;padding-left:6px;padding-right:6px;color:var(--ink2,#555)}
 </style></head><body>
-<title>통장 가계부 v6.9.5</title>
+<title>통장 가계부 v6.9.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: 한 장짜리 업무 도구. 상단 요약 띠 → 탭(장부 / 예산표 / 그래프 / 분류 설정). 숫자는 장부처럼 모노 서체로 정렬. */
@@ -451,7 +451,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
 <div class="lock" id="lock">
   <form class="lock-box" id="lock-f" autocomplete="off">
     <h1>통장 가계부</h1>
-    <p class="sub">용인시정연구원 · v6.9.5</p>
+    <p class="sub">용인시정연구원 · v6.9.6</p>
     <div class="lock-file" id="lock-file"></div>
     <input class="field" id="lock-pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
     <button class="btn primary" id="lock-go" type="submit">열기</button>
@@ -1013,6 +1013,7 @@ body.viewer #b-csv,body.viewer #pj-xl,body.viewer #fc-xl,body.viewer #part-seg,b
         <li>새해 장부를 연 뒤 「관리 → 설정 → 엑셀에서 장부 불러오기」에서 기금(출연금·이월출연금)을 고르고 그해 <b>빈 예산집행현황 엑셀</b>을 고르면 「이 엑셀을 원본으로 연결」이 나옵니다. 연결하면 장부의 항목·예산·자동 분류는 그대로 두고, 업무 마감 때 그 엑셀에 지출 완료 내역을 이어 붙인 갱신본을 받습니다(지난해와 같은 방식). 지출 내역이 든 엑셀이나 다른 해 엑셀은 새해 장부에 불러오지 않습니다.</li>
         <li>새해 연구과제는 「과제별 현황 → 목록 넣기·바꾸기」(과제가 하나도 없으면 과제별 현황 첫 화면)에서 편성표 엑셀(부서·구분·연구과제명·연구책임·총 예산, 「약칭」 칸이 있으면 그 이름)을 골라 한꺼번에 만듭니다. 인건비·회의비·여비·수용비·조사비는 0원인 <b>항목 미정</b>으로 만들고, 총 예산(편성액)은 정책연구사업·기획연구사업에 그대로 둡니다. 연구계획서로 항목 금액이 정해지면 예산 조정 표의 그 과제 줄에 넣고 저장하거나, 여러 과제를 엑셀에서 복사해 「항목 금액 붙여넣기」에 붙여넣으면 그만큼 그 과제의 풀(정책과제 → 정책연구사업, 기획과제 → 기획연구사업)에서 옮겨집니다. 항목이 정해지기 전에 쓴 돈도 그 과제 항목으로 넣으면 됩니다(과제 합계는 편성액으로 봄). 업무 마감 때 엑셀 월말결산 빈 과제 칸과 연구과제별 집행현황(요약·세부)에 과제 줄이 들어갑니다.</li>
         <li>약칭·연구과제명·편성액이 바뀐 새 편성표가 오면 같은 「목록 넣기·바꾸기」에서 다시 고르세요. 지금 과제와 <b>연구과제명</b>으로 짝지어(없으면 약칭·비슷한 이름으로) 바뀐 것만 보여 주고, 「적용」을 누르면 약칭(예산 항목 이름)을 바꾸고, 새 과제는 만들고, 편성표에서 빠진 과제는 지웁니다(나눈 예산은 풀로 돌아감). 지출·품의가 있거나 업무 마감 엑셀에 이미 들어간 과제는 약칭을 바꾸거나 지우지 않고 연구과제명·연구책임만 고칩니다 — 그래서 약칭은 1월 업무 마감 전에 정해 넣는 것이 가장 좋습니다.</li>
+        <li>2026·2027처럼 장부가 해마다 따로 있어도, 두 장부를 한 번씩 열어 두면 위쪽 <b>연도 칸</b>에서 해를 골라 그 장부로 바로 바꿉니다(비밀번호를 다시 넣지 않음). 처음 한 번은 잠금 화면 「다른 파일」로 여세요. 업무 마감 때 쓰는 원본 엑셀도 장부 연도마다 따로 기억합니다.</li>
         <li>팀원 화면(GitHub)은 장부마다 자기 해 자료로 올라갑니다. 올해 장부가 처음 화면이고, 팀원은 화면 위쪽 연도 칸에서 다른 해(예: 새해 장부, 결산 중인 지난해 장부)를 골라 봅니다.</li>
         <li>「관리 → 결산 자료」에서 결산 자료 입력 도구로 넘길 파일(가계부_결산자료_연도_MMDD.json)을 내려받습니다. 이자·정기예금·잡수입·12월 법인카드·자산 취득(405)·연구과제가 들어가고, 세입세출외 통장 내역 파일을 넣으면 세입세출외 1년 입출금·잔액도 들어갑니다. 파일은 이 PC에만 저장되고 GitHub에는 올라가지 않습니다.</li>
         <li>「기타소득(수당)」 탭 아래쪽 「저장된 건」에서 여러 건을 체크하면 <b>농협 업로드 파일을 한 파일로</b> 받습니다. 원천세는 <b>품의서마다 그 품의서 사람들 몫(소득세+지방소득세)을 합쳐 한 줄</b>로, 그 품의서 사람들 줄 바로 다음에 들어갑니다. 지출 완료가 아닌 건은 미리 체크되어 있습니다.</li>
@@ -1288,6 +1289,7 @@ const EMPTY_BASE = {"master":[],"income":[["648-02 출연금 수익","출연금�
     if (!inner || !inner.base) return fail('이 파일에는 가계부 자료가 없습니다.');
     await lkWait(async () => {
       if (LH !== LH0) { msg.textContent = '장부 파일 위치 기억하는 중…'; await lidbSet(LH); }
+      { const by = Number(inner.base && inner.base.baseYear) || 0; if (by) await lidbSetK('ledger:' + by, LH); }   /* v6.9.6: 연도 칸에서 이 장부로 바꿀 수 있게 */
       msg.textContent = '공유 파일 확인 중…';
       const sh = await shGet(); if (!sh) return;
       const s2 = await lkWait(() => sh.queryPermission({ mode: 'readwrite' }), 1500, 'prompt');
@@ -1301,6 +1303,12 @@ const EMPTY_BASE = {"master":[],"income":[["648-02 출연금 수익","출연금�
     const boot = { h: LH, mod: file.lastModified, salt: d.enc.salt, data: { rev: d.rev, savedAt: d.savedAt, base: inner.base, entries: inner.entries || [], etc: inner.etc || [], days: inner.days || [], etcp: inner.etcp || [], etat: inner.etat || [], rules: inner.rules || [], budgets: inner.budgets || [], years: inner.years || [], gh: inner.gh || null } };
     try { await app(inner.base, pw, boot); } catch(err){ console.error(err); }
   });
+  /* v6.9.6: 연도 칸에서 다른 해 장부를 고른 뒤 다시 열 때 — 넘겨받은 비밀번호로 바로 엶(한 번 쓰고 지움) */
+  let SW = null; try { SW = JSON.parse(sessionStorage.getItem('ccg:sw') || 'null'); sessionStorage.removeItem('ccg:sw'); } catch(e){}
+  if (SW && SW.pw && LH && Date.now() - (Number(SW.t) || 0) < 60000) {
+    inp.value = SW.pw; msg.textContent = (SW.y ? SW.y + '년 ' : '') + '장부를 여는 중…';
+    setTimeout(() => { try { f.requestSubmit(); } catch(e){ go.click(); } }, 30);
+  }
 })();
 
 async function app(DATA, PW, BOOT){
@@ -1585,7 +1593,7 @@ function snapBuild(){
   const rules = S.allR.filter(r => r.t === 'item' && FUND3.indexOf(r.p || 'chul') >= 0).map(r => Object.assign({}, r));
   const buds = S.budgets.filter(b => FUND3.indexOf(b.p || 'chul') >= 0).map(b => ({ y: b.y, p: b.p, amts: b.amts }));
   const bank = { y: YR, dep: {} }; FUND3.forEach(p => withFund(p, () => { const v = bankNow(p); if (v != null) bank[p] = Math.round(v); const dp = depoNow(p); if (dp) bank.dep[p] = dp; }));
-  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.5', base: snapBase(), entries: ents, rules, budgets: buds, years: S.mode === 'file' ? (S.years || []) : localYears(), bank, close: closeMeta() };
+  return { v: 3, at: new Date().toISOString(), ver: 'v6.9.6', base: snapBase(), entries: ents, rules, budgets: buds, years: S.mode === 'file' ? (S.years || []) : localYears(), bank, close: closeMeta() };
 }
 function closeMeta(){
   const c = GH.cfg && GH.cfg.close; if (!c) return undefined;
@@ -2111,7 +2119,7 @@ function yearsList(){
   if (VIEW && VYS && VYS.length) return VYS.slice();   /* v6.9.5: 팀원 화면은 올라온 연도 자료 */
   const set = new Set([DATA.baseYear || 2026, YR]);
   S.entries.forEach(e => set.add(entryYear(e))); S.budgets.forEach(b => set.add(Number(b.y)));
-  try { (S.mode === 'file' ? (S.years || []) : (JSON.parse(lsGet('ccg:years') || '[]') || [])).forEach(y => set.add(Number(y))); } catch(e){}
+  try { (S.mode === 'file' ? Object.keys(LFY).map(Number) : (JSON.parse(lsGet('ccg:years') || '[]') || [])).forEach(y => set.add(Number(y))); } catch(e){}   /* v6.9.6: 장부 파일 안의 예전 연도 목록 대신 다른 해 장부 파일 */
   return Array.from(set).filter(y => y > 1999 && y < 2100).sort((a, b) => a - b);
 }
 function yearOf(t, d){
@@ -2559,7 +2567,7 @@ async function saveXlsx(name, sheets){
   try { await dl.save({ filename: name, data: XL.build(sheets) }); }
   catch(e){ if (!e || e.code !== 'declined') toast('엑셀 내려받기를 시작하지 못했습니다'); }
 }
-/* ───────── 예산서 모양 (2026 세출예산서 2회추경 기준) ─────────
+/* ───────── 예산서 모양 (2026: 세출예산서 2회추경 기준 · 2027: 최종 예산서 12.18 기준, v6.9.6) ─────────
    통장 현황 항목표를 예산서와 같은 순서로 보여 줌 (담당자 가계부 · 팀원 화면 같음):
    기관 운영 › 인력운영비 › 사업비용 › 영업비용 › 일반관리비 › 인건비(목) › 보수(세목) › ○ › 항목
    - 예산과목 이름으로 자리를 찾음. 표에 없는 항목은 같은 코드 항목이 있는 세목 맨 아래(없으면 원래 대분류 이름으로 맨 아래).
@@ -2789,6 +2797,230 @@ const YBOOK = {
             ['연구개발비', [
               ['연구용역비', [
                 ['이월 연구사업', ['207-01 이월연구 용역비(미배정액)', /^\((현안|기획|정책|전략)\)/]]
+              ]]
+            ]]
+          ]]
+        ]]
+      ]]
+    ]
+  },
+  2027: {
+    chul: [
+      ['기관 운영', [
+        ['인력운영비', [
+          ['사업비용 › 영업비용 › 일반관리비', [
+            ['인건비', [
+              ['보수', [
+                ['기본급(연구직)', ['101-01 원장', '101-01 연구위원', '101-01 부연구위원']],
+                ['기본급(일반직)', ['101-01 일반직 6급', '101-01 일반직 7급', '101-01 일반직 8급', '101-01 일반직 9급']],
+                ['가족수당', ['101-01 가족수당']],
+                ['연구활동수당', ['101-01 연구활동수당']],
+                ['정액급식비', ['101-01 정액급식비']],
+                ['정근수당(가산금 포함)', ['101-01 정근수당', '101-01 정근수당 가산금']],
+                ['행정운영수당(관리직)', ['101-01 행정운영수당(관리직)']],
+                ['명절휴가비', ['101-01 명절휴가비']],
+                ['연가보상비', ['101-01 연가보상비']],
+                ['시간외근무수당', ['101-01 시간외근무수당(관리직)']]
+              ]],
+              ['기간제근로자보수', [
+                ['기본급', ['101-04 정책협력관', '101-04 위촉연구원', '101-04 행정원']],
+                ['정액급식비', ['101-04 정액급식비(정책협력관, 행정원)', '101-04 정액급식비(위촉연구원)']],
+                ['연가보상비', ['101-04 연가보상비']],
+                ['시간외근무수당', ['101-04 시간외근무수당(위촉, 행정원)']],
+                ['가족수당', ['101-04 가족수당']]
+              ]]
+            ]],
+            ['퇴직급여', [
+              ['퇴직급여', [
+                ['퇴직적립금', ['107-00 퇴직적립금']]
+              ]]
+            ]]
+          ]]
+        ]],
+        ['기본경비', [
+          ['사업비용 › 영업비용 › 일반관리비', [
+            ['일반운영비', [
+              ['사무관리비', [
+                ['일반수용비', ['201-01 부서운영수용비', '201-01 행정장비운영 소모품', '201-01 사원증 제작', '201-01 소프트웨어 사용료(알툴즈)', '201-01 예산서, 결산서 제작', '201-01 신문구독', '201-01 소액 수수료(법원등기, 계약관련 수수료 등)', '201-01 결산감사수수료', '201-01 변호사·세무사·노무사 수수료', '201-01 홍보물 제작']],
+                ['위원회 등 운영수당', ['201-01 위원회 참석수당', '201-01 직원채용심사수당', '201-01 이사회 참석수당']],
+                ['임차료', ['201-01 사무실 임차료', '201-01 업무용 차량 리스료(2대)', '201-01 장비 임차료(복사기 6대, 정수기 7대, 공기청정기 8대, 비데 4대)']]
+              ]],
+              ['공공운영비', [
+                ['공공요금 및 제세', ['201-02 우편요금', '201-02 주민세', '201-02 전화 통신요금', '201-02 보험료(회계관계직원 재정보험)', '201-02 부가가치세']],
+                ['차량선박비', ['201-02 차량 유지관리']]
+              ]],
+              ['교육훈련비', [
+                ['역량강화교육', ['213-00 역량강화교육']]
+              ]],
+              ['복리후생비', [
+                ['복리후생비', ['201-15 정원내 직원', '201-15 추가복지비(부양가족, 근속)', '201-15 정원외 직원']],
+                ['직원 건강검진', ['201-15 직원건강검진']],
+                ['급량비', ['201-15 급량비']]
+              ]],
+              ['광고선전비', [
+                ['채용홍보', ['201-16 채용홍보']]
+              ]]
+            ]],
+            ['여비', [
+              ['국내여비', [
+                ['국내여비', ['202-01 국내여비']]
+              ]]
+            ]],
+            ['업무추진비', [
+              ['사업업무추진비', [
+                ['사업업무추진비', ['203-07 사업업무추진비']],
+                ['연구사업업무추진비', ['203-07 연구사업업무추진비']]
+              ]]
+            ]],
+            ['직무수행경비', [
+              ['직급보조비', [
+                ['직급보조비', ['204-01 직급보조비(원장)', '204-01 직급보조비(연구위원)', '204-01 직급보조비(부연구위원)', '204-01 직급보조비(6급)', '204-01 직급보조비(7급)', '204-01 직급보조비(8급)', '204-01 직급보조비(9급)', '204-01 직급보조비(정책협력관)', '204-01 직급보조비(행정원)', '204-01 직급보조비(위촉연구원)']],
+                ['직책급 업무수행경비', ['204-01 직책급 업무수행경비(원장)', '204-01 직책급 업무수행경비(실장(연구경영기획실, 연구실))']]
+              ]],
+              ['특정업무경비', [
+                ['특정업무경비', ['204-02 특정업무경비(예산·결산·계약 등 담당)']]
+              ]]
+            ]],
+            ['수선유지교체비', [
+              ['수선유지비', [
+                ['그룹웨어 유지보수', ['214-05 그룹웨어 유지보수']],
+                ['회계,자산 프로그램 유지보수', ['214-05 회계,자산 프로그램 유지보수']],
+                ['홈페이지 유지보수', ['214-05 홈페이지 유지보수']],
+                ['전자결재시스템 서버이용료', ['214-05 전자결재시스템 서버이용료']],
+                ['정보통신장비 유지보수', ['214-05 정보통신장비 유지보수']]
+              ]]
+            ]],
+            ['관서업무비', [
+              ['정원가산업무비', [
+                ['정원가산업무추진비', ['217-01 정원가산업무추진비']]
+              ]],
+              ['부서업무비', [
+                ['부서운영업무추진비', ['217-02 부서운영업무추진비']]
+              ]]
+            ]],
+            ['위탁관리비', [
+              ['위탁관리비', [
+                ['사무실 관리비', ['220-00 사무실 관리비']],
+                ['무인경비시스템 유지관리', ['220-00 무인경비시스템 유지관리']]
+              ]]
+            ]]
+          ]],
+          ['자본적 지출 › 유형자산취득 › 기타유형자산', [
+            ['자산취득비', [
+              ['자산취득비', [
+                ['자산구입비(PC,모니터 등)', ['405-01 자산구입비(PC, 모니터 등)']]
+              ]]
+            ]]
+          ]]
+        ]]
+      ]],
+      ['연구사업 운영', [
+        ['연구과제사업', [
+          ['사업비용 › 영업비용 › 목적사업비', [
+            ['연구개발비', [
+              ['연구용역비', [
+                ['정책연구사업', ['207-01 정책연구사업', /^\((정책|전략)\)/]],
+                ['기획연구사업', ['207-01 기획연구사업', /^\(기획\)/]],
+                ['현안연구사업(풀 예산)', ['207-01 현안연구사업(풀 예산)', '207-01 현안연구사업(이슈리포트)', /^\(현안\)/]],
+                ['연구과제 기획 및 발굴사업(풀 예산)', ['207-01 연구과제 기획 및 발굴사업(풀 예산)', '207-01 연구과제 기획 및 발굴사업(시민정책제안사업)']]
+              ]]
+            ]]
+          ]]
+        ]],
+        ['연구부대사업', [
+          ['사업비용 › 영업비용 › 목적사업비', [
+            ['일반운영비', [
+              ['사무관리비', [
+                ['일반수용비', ['201-01 연구성과보고서 기획·제작', '201-01 기관 홍보 브로슈어 제작', '201-01 전략적 대외협력 네트워크 확대(MOU)']]
+              ]],
+              ['행사운영비', [
+                ['지역사회·학계·연구기관 공동 세미나·포럼 개최', ['201-03 지역사회·학계·연구기관 공동 세미나·포럼 개최']]
+              ]],
+              ['회의비', [
+                ['연구기획 회의비', ['201-01 연구기획회의비']]
+              ]]
+            ]]
+          ]]
+        ]],
+        ['연구지원사업', [
+          ['사업비용 › 영업비용 › 목적사업비', [
+            ['일반운영비', [
+              ['사무관리비', [
+                ['일반수용비', ['201-01 소프트웨어 구입(기획팀)', '201-01 연구지원수용비', '201-01 학술DB검색서비스', '201-01 대외학술활동지원', '201-01 디지털 콘텐츠 제작·편집 도구 구독료']],
+                ['위원회 운영 경비', ['201-01 연구자문위원회', '201-01 연구과제 평가', '201-01 편집위원회(이슈리포트 외부 전문가 검토 수당)', '201-01 위원회 회의비']]
+              ]]
+            ]],
+            ['연구개발비', [
+              ['전산개발비', [
+                ['연구과제 관리시스템 용역 개발비', ['207-02 연구과제 관리시스템 용역 개발비']]
+              ]]
+            ]],
+            ['수선유지교체비', [
+              ['수선유지비', [
+                ['연구과제 관리 시스템 서버이용료', ['214-05 연구과제 관리 시스템 서버이용료']]
+              ]]
+            ]]
+          ]]
+        ]]
+      ]],
+      ['예비비', [
+        ['예비비', [
+          ['사업비용 › 예비비 › 예비비', [
+            ['예비비', [
+              ['예비비', [
+                ['예비비', ['801-00 예비비']]
+              ]]
+            ]]
+          ]]
+        ]]
+      ]]
+    ],
+    iwol: [
+      ['기관 운영', [
+        ['인력운영비', [
+          ['사업비용 › 영업비용 › 일반관리비', [
+            ['인건비', [
+              ['기간제근로자보수', [
+                ['기본급', ['101-04 정책협력관', '101-04 위촉연구원']],
+                ['정액급식비', ['101-04 정액급식비(위촉연구원)']],
+                ['연가보상비', ['101-04 연가보상비']],
+                ['공정수당(신설)', ['101-04 공정수당(신설)']]
+              ]]
+            ]],
+            ['퇴직급여', [
+              ['퇴직급여', [
+                ['퇴직적립금', ['107-00 퇴직적립금']]
+              ]]
+            ]],
+            ['평가급', [
+              ['평가급', [
+                ['경영평가성과급(기관장)', ['109-00 경영평가성과급(기관장)']],
+                ['경영평가성과급(직원)', ['109-00 경영평가성과급(직원)']]
+              ]]
+            ]]
+          ]]
+        ]],
+        ['기본경비', [
+          ['사업비용 › 영업비용 › 일반관리비', [
+            ['연금부담금 등', [
+              ['연금부담금', [
+                ['사회보험 부담금', ['304-01 사회보험 부담금(국민연금부담금)', '304-01 건강보험료', '304-01 고용보험료', '304-01 산재보험료']]
+              ]]
+            ]],
+            ['기타협의체등부담금', [
+              ['기타협의체등부담금', [
+                ['연구원 협의회비', ['320 연구원 협의회비']]
+              ]]
+            ]]
+          ]]
+        ]]
+      ]],
+      ['연구사업 운영', [
+        ['연구과제사업', [
+          ['사업비용 › 영업비용 › 목적사업비', [
+            ['연구개발비', [
+              ['연구용역비', [
+                ['이월 연구사업', ['207-01 이월 연구사업', /^\((현안|기획|정책|전략)\)/]]
               ]]
             ]]
           ]]
@@ -3204,7 +3436,32 @@ const NOW = new Date();
 function curMonthFor(y){ return y === NOW.getFullYear() ? NOW.getMonth() + 1 : 12; }
 const P = { from: 1, to: curMonthFor(YR), level: 3, q: '', only: false, view: 'sum' };
 function vGoYear(y){ try { sessionStorage.setItem('ccgv:yr', String(y)); sessionStorage.setItem('ccg:vstate', JSON.stringify({ tab, p: PART })); } catch(e){} location.reload(); }
-function setYear(y){ if (VIEW && VYS && VYS.length > 1 && y !== VFY) { vGoYear(y); return; } YR = y; lsSet('ccg:yr', String(y)); lsSet('ccg:yrb', String(Number(ROOT.baseYear) || '')); P.from = 1; P.to = curMonthFor(y); CH.dae = CH.jung = null; $('#yr').dataset.sig = ''; schedule(); }
+/* v6.9.6: 다른 해 장부 파일(한 번 이상 연 것) — 연도 칸에서 고르면 그 장부로 다시 열림 */
+let LFY = {};
+async function lfyLoad(){
+  if (VIEW || S.mode !== 'file' || !FS.h) return;
+  const by = Number(ROOT.baseYear) || 0; if (!by) return;
+  try { await lidbSetK('ledger:' + by, FS.h); } catch(e){}
+  const o = {};
+  for (let y = by - 3; y <= by + 3; y++) {
+    if (y === by) continue;
+    const h = await lidbGetK('ledger:' + y); if (!h) continue;
+    try { if (await FS.h.isSameEntry(h)) continue; } catch(e){}
+    o[y] = h;
+  }
+  LFY = o; const sel = $('#yr'); if (sel) sel.dataset.sig = ''; fillYears();
+}
+async function ledgerSwitch(y){
+  const h = LFY[y]; if (!h) return;
+  const sel = $('#yr'); if (sel) sel.disabled = true;
+  toast(y + '년 장부로 바꾸는 중…');
+  try { await chain; } catch(e){}                                     /* 저장 중인 것 마치기 */
+  if (GH.cfg) { try { clearTimeout(GH.t); await lkWait(() => ghWrite(false), 6000, false); } catch(e){} }   /* 팀원 화면에 아직 안 올린 것 */
+  await lidbSet(h);
+  try { sessionStorage.setItem('ccg:sw', JSON.stringify({ pw: PW, t: Date.now(), y })); } catch(e){}
+  location.reload();
+}
+function setYear(y){ if (VIEW && VYS && VYS.length > 1 && y !== VFY) { vGoYear(y); return; } if (!VIEW && LFY[y] && y !== (Number(ROOT.baseYear) || 0)) { ledgerSwitch(y); return; } YR = y; lsSet('ccg:yr', String(y)); lsSet('ccg:yrb', String(Number(ROOT.baseYear) || '')); P.from = 1; P.to = curMonthFor(y); CH.dae = CH.jung = null; $('#yr').dataset.sig = ''; schedule(); }
 
 /* ───────── 기간별 현황 ───────── */
 const sumMm = (mm, a, b) => { let s = 0; for (let i = a; i <= b; i++) s += mm[i]; return s; };
@@ -4571,7 +4828,7 @@ function gsNotes(o){
   return n;
 }
 function gsBuild(){
-  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.5', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
+  const y = YR, o = { kind: 'yri-gyeolsan', v: 1, year: y, at: gsNow(), ver: 'v6.9.6', funds: {}, interest: [], interestByAcct: [], deposits: [], misc: [], refunds: [], sese: null, card: [], assets: [], projects: [], notes: [] };
   FUND3.forEach(p => {
     const info = withFund(p, () => ({ has: DATA.master.length > 0, by: Number(BASEY), cut: Number(CUT) || 0, file: (DATA.src && DATA.src.file) || '' }));
     if (!info.has) return;
@@ -7051,6 +7308,7 @@ async function nyMake(){
   finally { Object.assign(FS, keep); }   /* 이 화면은 계속 지금 장부에 저장되게 되돌림 */
   if (!okW) { $('#ny-go').disabled = false; toast('새 장부 파일을 저장하지 못했습니다. 다른 폴더를 골라 보세요'); return; }
   try { await idbSet(newH); } catch(e){}
+  try { await lidbSetK('ledger:' + R.year, newH); } catch(e){}   /* v6.9.6: 연도 칸에서 새해 장부로 바로 바꿀 수 있게 */
   $('#ny-out').innerHTML = '<div class="imp-sum"><b>' + R.year + '년 장부를 만들었습니다 — ' + esc(newH.name) + '</b><br>다시 열면 새 장부가 열립니다(비밀번호는 지금과 같음). ' + BASEY + '년 장부는 잠금 화면의 「다른 파일」로 언제든 열 수 있습니다.' + (cur.gh ? ' 팀원 화면(GitHub)에는 새 장부를 열면 ' + R.year + '년 자료로 따로 올라가, 팀원이 화면 위 연도 칸에서 ' + BASEY + '년·' + R.year + '년을 골라 봅니다.' : '') + '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="location.reload()">' + R.year + '년 장부 열기</button></div><div class="muted" style="margin-top:6px">새 장부를 연 뒤 「관리 → 설정 → 엑셀에서 장부 불러오기」에서 ' + R.year + '년 빈 예산집행현황 엑셀(출연금·이월출연금)을 고르면 원본으로 연결되어 업무 마감 갱신본도 받을 수 있습니다.</div></div>';
 }
 
@@ -8011,9 +8269,29 @@ const XP = (function(){
 })();
 
 /* ───────── 원본 엑셀 갱신본 내려받기 (업무마감) ───────── */
-const xbKey = p => 'xb:' + p;
+/* v6.9.6: 업무 마감 원본 엑셀(갱신본 기준)은 장부 연도마다 따로 기억 — 2026·2027 장부를 오가도 서로 덮어쓰지 않게.
+   v6.9.5까지는 기금마다 하나(xb:기금)라, 2027 장부에 2027 엑셀을 연결하면 2026 장부 업무 마감도 그 엑셀을 썼음 */
+const xbKey = p => 'xb:' + p + ':' + (Number(ROOT.baseYear) || 0);
+async function xbRaw(k){ try { const d = await idbOpen(); return await new Promise(res => { const q = d.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch(e){ return null; } }
+/* 엑셀이 몇 년 것인지 — 월말결산 「2027년 1월」, 시트 이름 「2027 연구과제별 집행현황」 */
+async function xlYearOf(u8){
+  try {
+    const shs = await xlsxSheets(u8), cnt = new Map(), add = y => cnt.set(y, (cnt.get(y) || 0) + 1);
+    shs.forEach(sh => {
+      const m = /(20\d{2})/.exec(sh.name || ''); if (m && /과제|예산|결산/.test(sh.name)) add(+m[1]);
+      if (/월말결산/.test(sh.name || '')) (sh.rows || []).slice(0, 4).forEach(r => (r || []).forEach(c => { const k = /^(20\d{2})\s*년\s*\d{1,2}\s*월$/.exec(cellS(c)); if (k) add(+k[1]); }));
+    });
+    let best = 0, bn = 0; cnt.forEach((n, y) => { if (n > bn) { bn = n; best = y; } }); return best;
+  } catch(e){ return 0; }
+}
 async function xbPut(p, rec){ try { const d = await idbOpen(); await new Promise(res => { const t = d.transaction('h', 'readwrite'); t.objectStore('h').put(rec, xbKey(p)); t.oncomplete = res; t.onerror = res; t.onabort = res; }); } catch(e){} }
-async function xbGet(p){ try { const d = await idbOpen(); return await new Promise(res => { const q = d.transaction('h').objectStore('h').get(xbKey(p)); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch(e){ return null; } }
+async function xbGet(p){
+  const r = await xbRaw(xbKey(p)); if (r) return r;
+  const old = await xbRaw('xb:' + p); if (!old || !old.u8) return null;   /* 예전 기록(연도 없음) — 이 장부 연도 엑셀일 때만 옮겨 씀 */
+  const y = await xlYearOf(old.u8), by = Number(ROOT.baseYear) || 0;
+  if (y && by && y !== by) return null;
+  await xbPut(p, old); return old;
+}
 function xpFundSpec(p){
   return withFund(p, () => {
     const sc = DATA.src && DATA.src.cash; if (!sc || !sc.map || !DATA.master.length) return null;
@@ -9360,7 +9638,7 @@ Store.on(schedule);
 renderLedger(); renderPreview();
 setPart(FUND3.indexOf(lsGet('ccg:part')) >= 0 ? lsGet('ccg:part') : 'chul'); setTab(BOOT && BOOT.setup ? 'backup' : 'all');
 if (BOOT && BOOT.setup) { $('#app-h1').textContent = '새 장부 만들기'; $('#app-sub').textContent = '용인시정연구원 · 원본 엑셀로 장부 파일을 만듭니다'; }
-Store.init().then(() => { schedule(); shInit(); if (!VIEW) setTimeout(() => { openFix().catch(e => console.error(e)); }, 1200);
+Store.init().then(() => { schedule(); shInit(); if (!VIEW) setTimeout(() => { openFix().catch(e => console.error(e)); }, 1200); if (!VIEW) setTimeout(() => { lfyLoad().catch(e => console.error(e)); }, 600);
   if (VIEW) { let vs = null; try { vs = JSON.parse(sessionStorage.getItem('ccg:vstate') || 'null'); sessionStorage.removeItem('ccg:vstate'); } catch(e){}
     if (vs) { if (vs.y && vs.y !== YR && !VYS) setYear(vs.y); if (vs.tab === 'overview' && FUND3.indexOf(vs.p) >= 0) { tab = 'overview'; setPart(vs.p); } else if (['all', 'proj', 'rp', 'fc'].indexOf(vs.tab) >= 0) setTab(vs.tab); } }
 });
